@@ -488,8 +488,120 @@ export default function Contact() {
                   border: "1px solid rgba(224,216,208,0.5)",
                   backdropFilter: "blur(24px) saturate(1.5)",
                   boxShadow: "0 20px 60px rgba(0,0,0,0.04), 0 8px 24px rgba(184,149,106,0.06)",
+                  position: "relative",
+                  overflow: "hidden",
                 }}
               >
+                <AnimatePresence>
+                  {isPending && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeOut" }}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        zIndex: 20,
+                        background: "rgba(250,247,242,0.78)",
+                        backdropFilter: "blur(6px)",
+                        WebkitBackdropFilter: "blur(6px)",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "18px",
+                        borderRadius: "24px",
+                        pointerEvents: "all",
+                      }}
+                    >
+                      {/* top shimmer bar */}
+                      <motion.div
+                        aria-hidden="true"
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          height: "3px",
+                          background: "linear-gradient(90deg, transparent, #b8956a, #c27c7c, #7d8c6e, transparent)",
+                          backgroundSize: "200% 100%",
+                        }}
+                        animate={{ backgroundPosition: ["0% 50%", "200% 50%"] }}
+                        transition={{ duration: 1.4, repeat: Infinity, ease: "linear" }}
+                      />
+
+                      {/* floating envelope */}
+                      <div style={{ position: "relative", width: "84px", height: "84px" }}>
+                        <motion.div
+                          aria-hidden="true"
+                          style={{
+                            position: "absolute",
+                            inset: 0,
+                            borderRadius: "999px",
+                            background: "radial-gradient(circle, rgba(184,149,106,0.18), rgba(184,149,106,0.02) 70%)",
+                            border: "1px solid rgba(184,149,106,0.18)",
+                          }}
+                          animate={{ scale: [1, 1.12, 1], opacity: [0.7, 1, 0.7] }}
+                          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          style={{
+                            position: "absolute",
+                            inset: "18px",
+                            borderRadius: "20px",
+                            background: "linear-gradient(135deg, #fffaf3, #f3eadf)",
+                            border: "1px solid rgba(184,149,106,0.25)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            boxShadow: "0 10px 30px rgba(184,149,106,0.18)",
+                            color: "#b8956a",
+                          }}
+                          animate={{ y: [0, -6, 0], rotate: [0, -2, 0, 2, 0] }}
+                          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                          <Send size={22} />
+                        </motion.div>
+                        {[0, 1, 2].map((i) => (
+                          <motion.span
+                            key={i}
+                            aria-hidden="true"
+                            style={{
+                              position: "absolute",
+                              right: "-6px",
+                              top: `${18 + i * 14}px`,
+                              width: "6px",
+                              height: "6px",
+                              borderRadius: "999px",
+                              background: i === 1 ? "#c27c7c" : "#b8956a",
+                            }}
+                            animate={{ x: [0, 18], y: [0, -10 - i * 4], opacity: [0, 0.9, 0], scale: [0.6, 1, 0.4] }}
+                            transition={{ duration: 1.2, repeat: Infinity, ease: "easeOut", delay: i * 0.2 }}
+                          />
+                        ))}
+                      </div>
+
+                      <div style={{ textAlign: "center", padding: "0 24px" }}>
+                        <p style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: "#1a1816", fontFamily: "var(--font-serif)" }}>
+                          Sending your message
+                          <motion.span
+                            aria-hidden="true"
+                            animate={{ opacity: [0.2, 1, 0.2] }}
+                            transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+                          >
+                            ...
+                          </motion.span>
+                        </p>
+                        <p style={{ margin: "8px 0 0", fontSize: "12px", color: "#6a6560", fontFamily: "var(--font-mono)", lineHeight: 1.7 }}>
+                          A little note is on its way to Swaraj.
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
                 {/* Form header */}
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "28px" }}>
                   <div style={{

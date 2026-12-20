@@ -130,6 +130,63 @@ function buildEmailHtml(params: {
 </html>`;
 }
 
+function buildVisitorConfirmationHtml(params: {
+  name: string;
+  subject: string;
+}): string {
+  const firstName = escapeHtml(params.name.split(" ")[0] || "there");
+  const topic = escapeHtml(params.subject || "your message");
+  const siteHost = new URL(SITE.url).hostname;
+  return `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background:#faf7f2;font-family:Georgia,'Times New Roman',serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf7f2;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e8e0d8;border-radius:16px;overflow:hidden;">
+            <tr>
+              <td style="padding:4px;background:linear-gradient(90deg,#b8956a,#c27c7c,#7d8c6e);font-size:0;line-height:0;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td style="padding:30px 32px 10px;">
+                <p style="margin:0 0 6px;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#75706a;">A little note from Swaraj</p>
+                <h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:#1a1816;">Your message found its way to me <span style="color:#b8956a;">&#10024;</span></h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 32px 6px;">
+                <p style="margin:0 0 14px;font-size:16px;line-height:1.8;color:#2d2a26;">Hi ${firstName},</p>
+                <p style="margin:0 0 14px;font-size:16px;line-height:1.8;color:#2d2a26;">Thank you so much for reaching out &mdash; it genuinely made my day to see your note in my inbox. I’ve received your message about <em style="color:#6a6560;">“${topic}”</em>, and I wanted to send a small hello back while you wait.</p>
+                <p style="margin:0 0 14px;font-size:16px;line-height:1.8;color:#2d2a26;">I read every message personally and I’ll get back to you as thoughtfully as I can, usually within <strong style="color:#1a1816;">24 hours</strong>. If it’s something time-sensitive, feel free to reply to this email and I’ll bump it to the top of my list.</p>
+                <p style="margin:0 0 6px;font-size:16px;line-height:1.8;color:#2d2a26;">Until then, wishing you a lovely day ahead.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 32px 8px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #ece5de;">
+                  <tr>
+                    <td style="padding:18px 0 0;">
+                      <p style="margin:0 0 4px;font-size:15px;color:#2d2a26;">Warmly,</p>
+                      <p style="margin:0;font-size:20px;font-weight:700;color:#1a1816;font-family:Georgia,'Times New Roman',serif;">Swaraj Ingale</p>
+                      <p style="margin:6px 0 0;font-size:12px;font-family:ui-monospace,Menlo,monospace;letter-spacing:0.06em;color:#75706a;">Backend Developer &middot; Python, Django &amp; REST APIs</p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 32px 28px;">
+                <p style="margin:0;font-size:12px;line-height:1.7;color:#75706a;">You’re receiving this because you sent a message via <a href="${SITE.url}" style="color:#8a6540;text-decoration:none;">${siteHost}</a>. No newsletters, no spam &mdash; just this one friendly confirmation.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
 export async function sendContactEmail(
   formData: FormData
 ): Promise<ContactFormState> {
@@ -214,13 +271,17 @@ export async function sendContactEmail(
 
   try {
     const resend = new Resend(apiKey);
+    const ownerTo = process.env.CONTACT_TO_EMAIL || DEFAULT_TO;
+    const from = process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM;
+    const ownerSubject = subject || `Portfolio enquiry from ${name}`;
+
     const { error } = await resend.emails.send({
-      from: process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM,
-      to: [process.env.CONTACT_TO_EMAIL || DEFAULT_TO],
+      from,
+      to: [ownerTo],
       replyTo: email,
-      subject: subject || `Portfolio enquiry from ${name}`,
+      subject: ownerSubject,
       text: `${message}\n\n— ${name}\n${email}`,
-      html: buildEmailHtml({ name, email, subject: subject || `Portfolio enquiry from ${name}`, message }),
+      html: buildEmailHtml({ name, email, subject: ownerSubject, message }),
     });
 
     if (error) {
@@ -231,6 +292,27 @@ export async function sendContactEmail(
           "Something went wrong while sending — please email swarajingale33@gmail.com directly.",
         errors: {},
       };
+    }
+
+    // Best-effort warm confirmation to the visitor. This must never fail the
+    // main submission: the owner's notification above is the critical path.
+    // Note: Resend's onboarding sender can only deliver to the account owner;
+    // visitor confirmations will deliver once CONTACT_FROM_EMAIL uses a
+    // verified domain.
+    try {
+      const { error: confirmError } = await resend.emails.send({
+        from,
+        to: [email],
+        replyTo: ownerTo,
+        subject: `I got your message, ${name.split(" ")[0] || "friend"} ✨`,
+        text: `Hi ${name.split(" ")[0] || "there"},\n\nThank you so much for reaching out — it genuinely made my day to see your note in my inbox. I’ve received your message about “${subject || "your message"}”, and I wanted to send a small hello back while you wait.\n\nI read every message personally and I’ll get back to you as thoughtfully as I can, usually within 24 hours. If it’s something time-sensitive, feel free to reply to this email and I’ll bump it to the top of my list.\n\nUntil then, wishing you a lovely day ahead.\n\nWarmly,\nSwaraj Ingale\nBackend Developer · Python, Django & REST APIs\n${SITE.url}`,
+        html: buildVisitorConfirmationHtml({ name, subject }),
+      });
+      if (confirmError) {
+        console.error("[contact] Visitor confirmation not sent (non-fatal):", confirmError);
+      }
+    } catch (confirmErr) {
+      console.error("[contact] Visitor confirmation failed (non-fatal):", confirmErr);
     }
 
     return {
