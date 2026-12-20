@@ -34,7 +34,7 @@ html, html body {
 }
 
 html { scroll-behavior: smooth; scrollbar-width: none; color-scheme: light; }
-body { min-height: 100vh; }
+body { min-height: 100dvh; }
 ::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -461,6 +461,11 @@ img, video { max-width: 100%; height: auto; }
    TOUCH IMPROVEMENTS
    ═══════════════════════════════════════════════════ */
 
+a, button, [role="button"], input, textarea, select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(184, 149, 106, 0.15);
+}
+
 @media (hover: none) and (pointer: coarse) {
   .btn-primary:hover, .btn-outline:hover {
     transform: none;
@@ -481,21 +486,39 @@ img, video { max-width: 100%; height: auto; }
     grid-template-columns: 1fr !important;
     gap: 40px !important;
   }
-  #contact > div:last-child > div:last-child {
+  .contact-grid {
     grid-template-columns: 1fr !important;
     gap: 40px !important;
   }
   /* Education timeline: alternate side-by-side rows stack into a single column */
   #education .timeline-row {
     flex-direction: column !important;
-    gap: 24px !important;
-    align-items: stretch !important;
+    gap: 16px !important;
+    align-items: flex-start !important;
+    padding-left: 96px;
   }
   #education .timeline-side {
     max-width: 100% !important;
+    width: 100% !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
-    justify-content: center !important;
+    justify-content: flex-start !important;
+  }
+  #education .timeline-side > * {
+    max-width: 100% !important;
+  }
+  #education .timeline-side-empty {
+    display: none !important;
+  }
+  #education .timeline-node-wrap {
+    position: absolute !important;
+    left: 18px;
+    top: 8px;
+  }
+  #education .timeline-spine,
+  #education .timeline-spine-fill,
+  #education .timeline-spine-glow {
+    display: none !important;
   }
 }
 
@@ -506,11 +529,35 @@ img, video { max-width: 100%; height: auto; }
   .about-stats {
     grid-template-columns: 1fr 1fr !important;
   }
+  .project-highlights-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .project-modal-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+  .project-modal-metrics {
+    grid-template-columns: 1fr !important;
+  }
+  .contact-form-row {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 @media (max-width: 480px) {
   .about-stats {
     grid-template-columns: 1fr !important;
+  }
+  #skills > div:last-child > div:last-child {
+    grid-template-columns: 1fr !important;
+  }
+  .project-card-body {
+    padding: 24px 20px !important;
+  }
+  #education .timeline-row {
+    padding-left: 84px !important;
+  }
+  #education .timeline-node-wrap {
+    left: 8px !important;
   }
 }
 
@@ -518,13 +565,20 @@ img, video { max-width: 100%; height: auto; }
   .chatbot-panel {
     width: calc(100vw - 32px) !important;
     right: -8px !important;
-    height: 70vh !important;
-    max-height: 500px !important;
+    height: min(70dvh, 560px) !important;
+    max-height: calc(100dvh - 120px) !important;
   }
 }
 
-/* ═══════════════════════════════════════════════════
-   EDUCATION TIMELINE (mobile stacking rules live in
-   the RESPONSIVE LAYOUT block above — .timeline-row /
-   .timeline-side classes are set in Education.tsx)
-   ═══════════════════════════════════════════════════ */
+@media (max-width: 380px) {
+  .chatbot-panel {
+    width: calc(100vw - 24px) !important;
+    right: -12px !important;
+  }
+}
+
+@media (max-width: 768px), (max-height: 700px) {
+  .hero-scroll-indicator {
+    display: none !important;
+  }
+}

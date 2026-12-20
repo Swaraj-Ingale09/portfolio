@@ -5,7 +5,7 @@ export default function Loading() {
       aria-live="polite"
       aria-label="Loading page"
       style={{
-        minHeight: "100vh",
+        minHeight: "100dvh",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
