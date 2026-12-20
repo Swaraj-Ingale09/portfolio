@@ -32,5 +32,7 @@ export const SITE = {
   email: "swarajingale33@gmail.com",
   github: "https://github.com/Swaraj-Ingale09",
   linkedin: "https://www.linkedin.com/in/swaraj-ingale/",
-  googleVerification: process.env.GOOGLE_SITE_VERIFICATION?.trim() || "",
+  googleVerification:
+    process.env.GOOGLE_SITE_VERIFICATION?.trim() ||
+    "x4MpR_qXhJ_b5BE2BNGzHB_AFOFoEDlEemHU4X1BXdY",
 } as const;
