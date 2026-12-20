@@ -322,11 +322,8 @@ function ProjectCard({
           transformPerspective: "1200px",
         }}
         whileHover={{
-          y: -8,
-          scale: 1.01,
-          rotateX: -1,
           boxShadow: `0 30px 80px ${project.color}15, 0 12px 30px rgba(0,0,0,0.06)`,
-          transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+          transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] },
         }}
         onClick={() => onSelect(project)}
         onKeyDown={(e) => {
