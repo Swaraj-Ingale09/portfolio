@@ -1,18 +1,25 @@
+import dynamic from "next/dynamic";
 import SmoothScroll from "@/components/SmoothScroll";
 import GridBg from "@/components/GridBg";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Skills from "@/components/Skills";
-import Education from "@/components/Education";
-import Projects from "@/components/Projects";
-import { ExploreProvider } from "@/components/ExploreContext";
-import GitHubStats from "@/components/GitHubStats";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
-import BackToTop from "@/components/BackToTop";
 import CinematicDivider from "@/components/CinematicDivider";
-import { BackgroundEnhancements, InteractiveOverlays } from "@/components/PortfolioEnhancements";
+
+const Education = dynamic(() => import("@/components/Education"));
+const Projects = dynamic(() => import("@/components/Projects"));
+const GitHubStats = dynamic(() => import("@/components/GitHubStats"));
+const Contact = dynamic(() => import("@/components/Contact"));
+const Footer = dynamic(() => import("@/components/Footer"));
+const BackToTop = dynamic(() => import("@/components/BackToTop"));
+const ExploreProvider = dynamic(() => import("@/components/ExploreContext").then((m) => m.ExploreProvider));
+const BackgroundEnhancements = dynamic(() =>
+  import("@/components/PortfolioEnhancements").then((m) => m.BackgroundEnhancements)
+);
+const InteractiveOverlays = dynamic(() =>
+  import("@/components/PortfolioEnhancements").then((m) => m.InteractiveOverlays)
+);
 
 export default function Home() {
   return (

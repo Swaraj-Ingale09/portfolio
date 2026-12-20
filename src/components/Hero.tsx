@@ -600,8 +600,8 @@ export default function Hero() {
                 <CinematicTextReveal
                   text="Swaraj"
                   mode="chars"
-                  stagger={0.06}
-                  delay={0.4}
+                  stagger={0.025}
+                  delay={0}
                   as="span"
                   style={{
                     fontSize: "clamp(3rem, 8vw, 6.5rem)",
@@ -623,8 +623,8 @@ export default function Hero() {
                 <CinematicTextReveal
                   text="Ingale"
                   mode="chars"
-                  stagger={0.06}
-                  delay={0.7}
+                  stagger={0.025}
+                  delay={0.12}
                   as="span"
                   gradient="linear-gradient(135deg, #1a1816, #1a1816)"
                   style={{
@@ -643,7 +643,7 @@ export default function Hero() {
             <motion.div
               initial={{ scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ delay: 1.2, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ delay: 0.35, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 height: "3px",
                 width: "120px",
@@ -659,7 +659,7 @@ export default function Hero() {
               ref={taglineRef}
               initial={{ opacity: 0, y: 20 }}
               animate={taglineInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 1.3, duration: 0.8 }}
+              transition={{ delay: 0.45, duration: 0.7 }}
               style={{
                 fontSize: "clamp(1rem, 2vw, 1.3rem)",
                 color: "#4a4540",
@@ -679,7 +679,7 @@ export default function Hero() {
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.4, duration: 0.7 }}
+              transition={{ delay: 0.55, duration: 0.6 }}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -720,7 +720,7 @@ export default function Hero() {
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.5, duration: 0.7 }}
+              transition={{ delay: 0.65, duration: 0.6 }}
               style={{
                 display: "flex",
                 flexWrap: "wrap",
