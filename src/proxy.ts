@@ -18,14 +18,15 @@ function isLoopbackHost(hostHeader: string | null): boolean {
 function buildCsp(nonce: string, isDev: boolean, enforceHttps: boolean): string {
   const directives = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
     // React/Framer Motion require inline style attributes; script execution remains strictly nonce-gated.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    "img-src 'self' blob: data: https://*.google-analytics.com https://*.googletagmanager.com",
     "media-src 'self' blob:",
     "font-src 'self' data:",
     // Vercel Analytics/Speed Insights beacons (same-origin /_vercel/* is covered by 'self').
-    "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+    "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    "frame-src https://www.googletagmanager.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
