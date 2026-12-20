@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useMemo } from "react";
-import { GitCommit, GitPullRequest, FolderGit2, CalendarDays } from "lucide-react";
+import { GitCommit, GitPullRequest, FolderGit2, CalendarDays, FlaskConical } from "lucide-react";
 import ScrollReveal from "./ScrollReveal";
 import { GithubIcon } from "./Icons";
 
@@ -124,6 +124,7 @@ const stats = [
   { icon: GitCommit, label: "Contributions", value: String(TOTAL_CONTRIBUTIONS), color: "#b8956a", trend: "Last 12 months" },
   { icon: CalendarDays, label: "Active Days", value: String(ACTIVE_DAYS), color: "#7d8c6e", trend: "Days with commits" },
   { icon: FolderGit2, label: "Repositories", value: "18", color: "#c27c7c", trend: "All public" },
+  { icon: FlaskConical, label: "Tests Passing", value: "49/49", color: "#7c5cfc", trend: "SYNAPSE-ONE suite" },
   { icon: GitPullRequest, label: "Pull Requests", value: "2", color: "#b8956a", trend: "Opened to date" },
 ];
 

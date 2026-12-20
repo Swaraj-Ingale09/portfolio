@@ -12,6 +12,7 @@ import {
   Brain,
   Code2,
   CheckCircle2,
+  Network,
 } from "lucide-react";
 import { GithubIcon } from "./Icons";
 import Magnetic from "./Magnetic";
@@ -39,6 +40,7 @@ interface Project {
   github?: string;
   live?: string;
   media: MediaItem[];
+  terminal?: string[];
   highlights: string[];
   architecture: string[];
   challenges: string[];
@@ -53,10 +55,10 @@ const projects: Project[] = [
   {
     title: "ResumeForge",
     tagline: "AI Resume Builder & ATS Optimizer",
-    desc: "Full-stack career platform: a drag-and-drop resume builder with 16 templates, live ATS scoring against job descriptions, AI-written content, an application tracker, a portfolio generator, and AI mock interviews.",
+    desc: "Full-stack career platform: a drag-and-drop resume builder with 16 templates, live ATS scoring against job descriptions, AI-written content, cover letters, skill-gap and market-intelligence tools, an application tracker, a portfolio generator, and AI mock interviews.",
     longDesc:
-      "ResumeForge helps job seekers build resumes that actually pass ATS filters. Pick one of 16 templates, arrange sections in a drag-and-drop editor, then paste a job description to get a live ATS score with concrete fixes. AI drafts bullet points, summaries and cover letters, while a built-in tracker keeps your applications organized — and a portfolio generator turns your resume into a personal site.",
-    tech: ["Next.js", "TypeScript", "Tailwind", "Supabase", "Django", "DRF", "PostgreSQL", "Redis", "Celery", "Docker", "Ollama"],
+      "ResumeForge helps job seekers build resumes that actually pass ATS filters. Pick one of 16 templates, arrange sections in a drag-and-drop editor, then paste a job description to get a live ATS score with concrete fixes. AI drafts bullet points, summaries and cover letters, while a built-in tracker keeps your applications organized — and a portfolio generator turns your resume into a personal site. Skill-gap analysis, market intelligence and salary coaching round out the toolkit, with exports to PDF, DOCX and JSON.",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Django", "DRF", "PostgreSQL", "Redis", "Celery", "Docker", "Groq"],
     color: "#b8956a",
     accent: "#c9a96e",
     num: "01",
@@ -77,15 +79,15 @@ const projects: Project[] = [
       "Job application tracker with pipeline stages",
       "Portfolio generator built from your resume",
       "AI mock interviews with feedback",
-      "One-click PDF export",
+      "PDF, DOCX & JSON export",
     ],
     architecture: [
-      "Next.js + TypeScript frontend styled with Tailwind",
-      "Supabase for auth and file storage",
-      "Django + DRF powers the REST API",
+      "Next.js 16 + React 19 frontend styled with Tailwind",
+      "Django 5.1 + DRF powers the REST API",
+      "Cookie-based JWT auth with refresh rotation",
       "Celery workers run AI jobs over Redis",
       "PostgreSQL as the primary datastore",
-      "AI via Ollama locally, plus OpenAI & Anthropic",
+      "AI via Groq, OpenAI, Anthropic & Ollama",
       "Docker Compose for the full stack",
     ],
     challenges: [
@@ -103,6 +105,114 @@ const projects: Project[] = [
     icon: Brain,
   },
   {
+    title: "AcademiaAI",
+    tagline: "AI-powered academic integrity platform",
+    desc: "Django + React platform with 9 analysis modules: plagiarism detection, AI authorship classification, grammar correction, paraphrasing & humanizing, citation generation, document comparison, writing analysis, format verification and research search.",
+    longDesc:
+      "AcademiaAI is a production-style academic-integrity platform shipped as seven Docker services behind Nginx. Nine analysis modules run asynchronously on dedicated Celery queues — fingerprint and web-search plagiarism scanning with side-by-side diffs, a scikit-learn AI-authorship classifier with a Groq LLM fallback, grammar correction, multi-mode paraphrasing, APA/MLA/Chicago/IEEE format verification, citations resolved through Crossref, Semantic Scholar and OpenAlex, unified research search, semantic document comparison, and readability-and-tone writing analysis. JWT auth in HttpOnly cookies, rate limiting, account lockout, audit logging and RBAC protect the platform; an LTI 1.3 tool provider plugs it into Canvas, Moodle, Blackboard and Brightspace.",
+    tech: ["Django 5", "DRF", "PostgreSQL", "Celery", "Redis", "scikit-learn", "Groq", "React 18", "TanStack Query", "Zustand", "Nginx", "Docker"],
+    color: "#7d8c6e",
+    accent: "#8fa07e",
+    num: "02",
+    features: ["Plagiarism Check", "AI Detector", "Humanizer", "Paraphraser", "Grammar Check", "Citations"],
+    github: "https://github.com/Swaraj-Ingale09/AcademiaAI",
+    media: [
+      { type: "image", src: "/projects/academiaia/home2.png", caption: "Landing page — academic integrity platform" },
+      { type: "image", src: "/projects/academiaia/home.png", caption: "Platform overview" },
+      { type: "video", src: "/projects/academiaia/demo.mp4", caption: "Product demo — walking through the tools" },
+    ],
+    highlights: [
+      "9 analysis modules on dedicated Celery queues",
+      "Plagiarism: fingerprint + web search + semantic diff",
+      "scikit-learn AI detector with Groq LLM fallback",
+      "Citations via Crossref, Semantic Scholar & OpenAlex",
+      "APA / MLA / Chicago / IEEE format verification",
+      "LTI 1.3 for Canvas, Moodle, Blackboard & Brightspace",
+      "JWT in HttpOnly cookies, RBAC & audit logging",
+      "3D hero rendered with React Three Fiber",
+    ],
+    architecture: [
+      "Django 5 + DRF with JWT authentication",
+      "7-service Docker Compose stack behind Nginx",
+      "Dedicated Celery queues: scans, maintenance, default",
+      "PostgreSQL 16 with gevent connection pooling",
+      "scikit-learn classifier + Groq LLM fallback",
+      "React 18 + TanStack Query + Zustand",
+      "pytest + vitest suite wired into GitHub Actions",
+    ],
+    challenges: [
+      "Extracting clean, comparable text from PDFs and DOCX",
+      "Detecting AI text reliably across different models",
+      "Keeping long scans off the request path with Celery",
+    ],
+    metrics: [
+      { label: "Analysis Modules", value: "9" },
+      { label: "AI Detection", value: "scikit-learn" },
+      { label: "LLM Backend", value: "Groq" },
+    ],
+    role: "Full-Stack Developer",
+    status: "Personal Project",
+    icon: Layers,
+  },
+  {
+    title: "SYNAPSE-ONE",
+    tagline: "Persistent Multi-Model AI Workstation",
+    desc: "One background intelligence service that any terminal, IDE or MCP client connects to — a thin CLI over a local FastAPI gateway with durable PostgreSQL-backed jobs, SSE event streaming and a JSON-RPC MCP server.",
+    longDesc:
+      "SYNAPSE-ONE starts once and runs forever: synapse start migrates the schema and launches the API and worker as detached processes, so jobs submitted from any terminal survive the shell that created them. Jobs are leased with PostgreSQL SKIP LOCKED, state transitions are validated against a single legal-transition table, and a worker restart recovers abandoned leases automatically. Every transition — queued, started, completed, cancelled — streams over SSE with correlation ids, the gateway binds to loopback behind a bearer token, and secrets are redacted from logs. A JSON-RPC server over stdio exposes the running core to any MCP-compatible host. Verified end to end: 49/49 tests pass against real PostgreSQL with pgvector, ruff is clean, and a live acceptance run exercises start, status, doctor, submit, mid-run cancellation and stop with honest exit codes.",
+    tech: ["Python", "FastAPI", "PostgreSQL", "pgvector", "SQLAlchemy", "Alembic", "Pydantic", "Typer", "SSE", "MCP", "Docker"],
+    color: "#7c5cfc",
+    accent: "#9d8afc",
+    num: "03",
+    features: ["Durable Jobs", "SSE Event Stream", "MCP Server", "CLI Gateway", "Lease Recovery", "Mid-run Cancel"],
+    github: "https://github.com/Swaraj-Ingale09/SYNAPSE-ONE",
+    media: [],
+    terminal: [
+      "$ synapse start",
+      "  ✓ schema migrated · api pid 4821 · worker pid 4833",
+      "$ synapse status",
+      "  core ✓  health ✓  ready ✓  worker ✓",
+      "$ synapse submit text_stats --wait",
+      "  job_queued → job_started → job_completed",
+      "$ synapse --json job cancel 7f3a2b",
+      "  cancelled by worker in ~1s · exit 0",
+      " 49/49 tests passed · ruff clean",
+    ],
+    highlights: [
+      "Jobs survive terminal closure via SKIP LOCKED leases",
+      "Validated state machine with automatic lease recovery",
+      "Real-time event feed over SSE with correlation ids",
+      "MCP server over stdio for any compatible host",
+      "Loopback gateway with bearer token & secret redaction",
+      "CLI with --json output and honest exit codes",
+      "49/49 tests on real PostgreSQL + pgvector",
+      "Ruff-clean, spec-driven Python package",
+    ],
+    architecture: [
+      "FastAPI gateway bound to 127.0.0.1 with bearer auth",
+      "Worker claims jobs with PostgreSQL SKIP LOCKED",
+      "SQLAlchemy models + packaged Alembic migrations",
+      "Pydantic contracts for states, transitions & events",
+      "Typer CLI as a thin client over the gateway",
+      "JSON-RPC 2.0 stdio server for MCP hosts",
+      "PostgreSQL 17 + pgvector in Docker",
+    ],
+    challenges: [
+      "Leasing jobs so crashes never lose or duplicate work",
+      "Streaming ordered events without a message broker",
+      "Keeping the client thin while the core stays persistent",
+    ],
+    metrics: [
+      { label: "Test Suite", value: "49/49" },
+      { label: "Core Services", value: "API + Worker" },
+      { label: "Delivery", value: "SSE + MCP" },
+    ],
+    role: "Backend Engineer",
+    status: "In Development",
+    duration: "Phase 1 · Verified",
+    icon: Network,
+  },
+  {
     title: "NexusIDE",
     tagline: "The IDE that shows how your code works",
     desc: "Browser-based IDE with Code X-Ray execution visualization, Monaco editing, an AI assistant with 16 actions, Docker-sandboxed runs for 5 languages, a live SQL playground, and a library of common errors.",
@@ -111,7 +221,7 @@ const projects: Project[] = [
     tech: ["Django 4.2", "DRF", "React 19", "Vite", "Tailwind 4", "Zustand", "Monaco", "PostgreSQL", "Redis", "Celery", "Docker", "Nginx"],
     color: "#c27c7c",
     accent: "#d48888",
-    num: "02",
+    num: "04",
     features: ["Code X-Ray", "AI Assistant", "Docker Sandbox", "SQL Playground", "Error Library", "DSA Visualizer"],
     github: "https://github.com/Swaraj-Ingale09/NexusIDE",
     media: [
@@ -153,55 +263,6 @@ const projects: Project[] = [
     role: "Full-Stack Developer",
     status: "Open Source",
     icon: Code2,
-  },
-  {
-    title: "AcademiaAI",
-    tagline: "AI-powered academic integrity platform",
-    desc: "Django + React platform with 11 tools: plagiarism checking, AI-content detection, humanizing, paraphrasing, grammar checks, writing analysis, citations, research search, document comparison and format verification.",
-    longDesc:
-      "AcademiaAI is a full academic-integrity suite. Upload a document and scan it for plagiarism, detect AI-written passages with a scikit-learn detector, then humanize or paraphrase text through an LLM. Around those core tools sit a grammar checker, writing analysis, citation generator, research search, side-by-side document comparison and format verification — all with JWT auth, email verification, rate limiting and async scans on Celery.",
-    tech: ["Django 5", "DRF", "PostgreSQL", "Celery", "Redis", "scikit-learn", "Groq", "React 18", "TanStack Query", "Zustand", "Tailwind", "Three.js"],
-    color: "#7d8c6e",
-    accent: "#8fa07e",
-    num: "03",
-    features: ["Plagiarism Check", "AI Detector", "Humanizer", "Paraphraser", "Grammar Check", "Citations"],
-    media: [
-      { type: "image", src: "/projects/academiaia/home2.png", caption: "Landing page — academic integrity platform" },
-      { type: "image", src: "/projects/academiaia/home.png", caption: "Platform overview" },
-      { type: "video", src: "/projects/academiaia/demo.mp4", caption: "Product demo — walking through the tools" },
-    ],
-    highlights: [
-      "Plagiarism scans with PDF/DOCX parsing and scan history",
-      "AI-content detector built on scikit-learn",
-      "Humanizer & paraphraser powered by a Groq LLM",
-      "Grammar checker and writing analysis reports",
-      "Citation generator and research search",
-      "Side-by-side document comparison",
-      "JWT auth with email verification and rate limiting",
-      "3D hero rendered with React Three Fiber",
-    ],
-    architecture: [
-      "Django 5 + DRF with JWT authentication",
-      "Celery + Redis queue async document scans",
-      "PostgreSQL with connection pooling",
-      "pdfplumber / python-docx / PyPDF2 extraction",
-      "scikit-learn models for AI detection",
-      "React 18 + TanStack Query + Zustand",
-      "Sentry & Prometheus monitoring",
-    ],
-    challenges: [
-      "Extracting clean, comparable text from PDFs and DOCX",
-      "Detecting AI text reliably across different models",
-      "Keeping long scans off the request path with Celery",
-    ],
-    metrics: [
-      { label: "Platform Tools", value: "11" },
-      { label: "AI Detection", value: "scikit-learn" },
-      { label: "LLM Backend", value: "Groq" },
-    ],
-    role: "Full-Stack Developer",
-    status: "Personal Project",
-    icon: Layers,
   },
 ];
 
@@ -470,6 +531,42 @@ function ProjectCard({
                   />
                 </motion.div>
               )}
+              {!cover && project.terminal && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={inView ? { opacity: 1 } : {}}
+                  transition={{ duration: 0.6, delay: index * 0.15 + 0.4 }}
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    padding: "10px 16px",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "11px",
+                    lineHeight: 1.5,
+                    overflow: "hidden",
+                  }}
+                  aria-hidden="true"
+                >
+                  {project.terminal.map((line) => (
+                    <div
+                      key={line}
+                      style={{
+                        color: line.startsWith("$")
+                          ? project.color
+                          : line.includes("✓") || line.includes("→")
+                            ? "#5f8d54"
+                            : "#8a8580",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {line}
+                    </div>
+                  ))}
+                  <span className="a-blink" style={{ color: project.color }}>
+                    ▌
+                  </span>
+                </motion.div>
+              )}
               <div
                 style={{
                   position: "absolute",
@@ -696,7 +793,7 @@ export default function Projects() {
                 />
               </h2>
               <p style={{ fontSize: "15px", color: "#5a5550", maxWidth: "520px", margin: "16px auto 0", lineHeight: 1.7 }}>
-                Three real products — screenshots, demos, and the actual engineering behind them
+                Four real products — screenshots, demos, and the actual engineering behind them
               </p>
             </div>
           </LampEffect>

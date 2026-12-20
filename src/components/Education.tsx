@@ -7,7 +7,7 @@ import {
   useSpring,
   useInView,
 } from "framer-motion";
-import { GraduationCap, Calendar, Rocket, ChevronRight, Sparkles } from "lucide-react";
+import { GraduationCap, Calendar, Rocket, ChevronRight, Sparkles, Briefcase, Award } from "lucide-react";
 import LampEffect from "./LampEffect";
 
 const timeline = [
@@ -15,17 +15,17 @@ const timeline = [
     year: "2024",
     yearEnd: "2028",
     title: "B.Tech in Artificial Intelligence",
-    institution: "GH Raisoni College of Engineering",
-    detail: "3rd Year | CGPA: 9.26",
+    institution: "G. H. Raisoni College of Engineering and Management",
+    detail: "3rd Year | CGPA: 9.01",
     icon: GraduationCap,
     color: "#7c5cfc",
     accent: "#c9a96e",
     status: "In Progress",
     highlights: [
+      "B.Tech Artificial Intelligence · Class of 2028",
+      "Overall CGPA: 9.01 / 10.0",
       "Specializing in AI & Machine Learning",
-      "Top performer with 9.26 CGPA",
-      "Active in coding competitions",
-      "Building production-grade projects",
+      "Building production-grade backend systems",
     ],
   },
   {
@@ -33,22 +33,39 @@ const timeline = [
     yearEnd: "2024",
     title: "Higher Secondary (12th)",
     institution: "Prerna Junior College, Nagpur",
-    detail: "Science Stream — PCM | Completed with Distinction",
+    detail: "HSC Class XII | Maharashtra State Board | 66%",
     icon: Calendar,
     color: "#00e5ff",
     accent: "#b8956a",
     status: "Completed",
     highlights: [
-      "Strong foundation in Mathematics & Physics",
-      "Science exhibition participant",
-      "Programming club member",
-      "Built interest in computer science",
+      "Maharashtra State Board — Class XII",
+      "Science stream (PCM)",
+      "66% aggregate in HSC",
+      "Foundation that led to engineering",
+    ],
+  },
+  {
+    year: "2024",
+    yearEnd: "Present",
+    title: "Backend Developer — Independent Projects",
+    institution: "Freelance · Nagpur, India",
+    detail: "Python · Django/DRF · FastAPI · PostgreSQL",
+    icon: Briefcase,
+    color: "#b8956a",
+    accent: "#c9a96e",
+    status: "In Progress",
+    highlights: [
+      "7+ backend applications across 18 public repositories",
+      "JWT/RBAC auth, Celery async pipelines & rate limiting",
+      "LLM integrations: Groq, OpenAI, Anthropic & Ollama",
+      "Docker Compose deployments with GitHub Actions CI",
     ],
   },
   {
     year: "2025",
     yearEnd: "Future",
-    title: "Backend Developer at NVIDIA",
+    title: "Backend Engineer at NVIDIA",
     institution: "The Dream",
     detail: "Building scalable GPU infrastructure",
     icon: Rocket,
@@ -61,6 +78,21 @@ const timeline = [
       "Contributing to open source",
       "Building towards the green glow",
     ],
+  },
+];
+
+const certifications = [
+  {
+    title: "Django REST Framework",
+    issuer: "Udemy",
+    desc: "REST API design, authentication, serialization & database integration",
+    color: "#b8956a",
+  },
+  {
+    title: "ReactJS & Next.js",
+    issuer: "Udemy",
+    desc: "React/Next.js development, API integration & performance optimization",
+    color: "#c27c7c",
   },
 ];
 
@@ -752,7 +784,7 @@ export default function Education() {
                 }}
               >
                 Education &{" "}
-                <span className="grad-text-cyber">Aspirations</span>
+                <span className="grad-text-cyber">Experience</span>
               </h2>
               <p
                 style={{
@@ -855,6 +887,105 @@ export default function Education() {
             ))}
           </div>
         </div>
+
+        {/* Certifications */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          style={{ marginTop: "90px" }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", marginBottom: "28px" }}>
+            <div style={{ width: "40px", height: "1px", background: "linear-gradient(90deg, transparent, #b8956a)" }} />
+            <span
+              style={{
+                fontSize: "11px",
+                fontFamily: "var(--font-mono)",
+                letterSpacing: "0.3em",
+                textTransform: "uppercase",
+                color: "#6a6560",
+              }}
+            >
+              Certifications
+            </span>
+            <div style={{ width: "40px", height: "1px", background: "linear-gradient(270deg, transparent, #b8956a)" }} />
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "20px", justifyContent: "center" }}>
+            {certifications.map((cert, ci) => (
+              <motion.div
+                key={cert.title}
+                initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                animate={inView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
+                transition={{ duration: 0.7, delay: 1 + ci * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{
+                  y: -6,
+                  scale: 1.02,
+                  transition: { type: "spring", stiffness: 300, damping: 20 },
+                }}
+                data-hover
+                style={{
+                  flex: "1 1 320px",
+                  maxWidth: "440px",
+                  padding: "24px 26px",
+                  borderRadius: "20px",
+                  background: "rgba(255,255,255,0.6)",
+                  backdropFilter: "blur(20px) saturate(1.5)",
+                  border: "1px solid rgba(224,216,208,0.6)",
+                  boxShadow: "0 0 30px rgba(184,149,106,0.05)",
+                  position: "relative",
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: "2px",
+                    background: `linear-gradient(90deg, transparent, ${cert.color}70, transparent)`,
+                  }}
+                />
+                <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "10px" }}>
+                  <div
+                    style={{
+                      width: "38px",
+                      height: "38px",
+                      borderRadius: "12px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: `${cert.color}10`,
+                      border: `1px solid ${cert.color}25`,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Award size={17} style={{ color: cert.color }} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 style={{ fontSize: "15px", fontWeight: 700, color: "#1a1816", margin: 0, letterSpacing: "-0.01em" }}>
+                      {cert.title}
+                    </h3>
+                    <span
+                      style={{
+                        fontSize: "10px",
+                        fontFamily: "var(--font-mono)",
+                        fontWeight: 600,
+                        textTransform: "uppercase",
+                        letterSpacing: "0.1em",
+                        color: cert.color,
+                      }}
+                    >
+                      {cert.issuer}
+                    </span>
+                  </div>
+                </div>
+                <p style={{ fontSize: "13px", color: "#5a5550", lineHeight: 1.6, margin: 0 }}>{cert.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
 
         {/* Bottom decorative element */}
         <motion.div

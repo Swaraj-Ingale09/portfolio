@@ -9,9 +9,9 @@ import ScrollScaleReveal from "./ScrollScaleReveal";
 import StaggerReveal from "./StaggerReveal";
 
 const stats = [
-  { icon: Code2, value: 9.26, label: "CGPA", color: "#b8956a", isFloat: true, desc: "Academic Excellence" },
+  { icon: Code2, value: 9.01, label: "CGPA", color: "#b8956a", isFloat: true, desc: "Academic Excellence" },
   { icon: FolderGit2, value: 10, label: "Projects", color: "#c27c7c", suffix: "+", desc: "Production Ready" },
-  { icon: Cpu, value: 12, label: "Tech Stacks", color: "#7d8c6e", suffix: "+", desc: "Technologies" },
+  { icon: Cpu, value: 22, label: "Tech Stacks", color: "#7d8c6e", suffix: "+", desc: "Technologies" },
   { icon: Target, value: 0, label: "Destination", color: "#b8956a", display: "NVIDIA", desc: "Career Goal" },
 ];
 
@@ -452,9 +452,10 @@ export default function About() {
             <StaggerReveal stagger={0.1} direction="up" distance={30}>
               <p style={{ fontSize: "16px", lineHeight: 1.9, color: "#4a4540" }}>
                 Currently in my 3rd year with an overall CGPA of{" "}
-                <span style={{ color: "#a07850", fontWeight: 700 }}>9.26</span>. I design
-                scalable servers, balance traffic distribution, and manage Docker
-                architectures for production-grade applications.
+                <span style={{ color: "#a07850", fontWeight: 700 }}>9.01</span>. I build
+                production-style backend systems with Python, Django/DRF and FastAPI —
+                flagship platforms across 18 public repositories, with 49/49 automated
+                tests passing on SYNAPSE-ONE.
               </p>
               <p style={{ fontSize: "16px", lineHeight: 1.9, color: "#4a4540" }}>
                 My career trajectory target is{" "}

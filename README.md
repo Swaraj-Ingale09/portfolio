@@ -2,7 +2,7 @@
 
 [![Quality Gate](https://github.com/Swaraj-Ingale09/portfolio/actions/workflows/quality-gate.yml/badge.svg)](https://github.com/Swaraj-Ingale09/portfolio/actions/workflows/quality-gate.yml)
 
-Personal portfolio and engineering-résumé site for **Swaraj Ingale** — Backend Developer (Python, Django, REST APIs, PostgreSQL, Redis, Docker).
+Personal portfolio and engineering-résumé site for **Swaraj Ingale** — Backend Engineer (Python, Django, DRF, FastAPI, PostgreSQL, Redis, Docker).
 
 > **Stack:** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS 4 · Framer Motion · Lenis · Resend · Zod
 

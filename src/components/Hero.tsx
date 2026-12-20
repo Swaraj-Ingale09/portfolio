@@ -290,7 +290,7 @@ function ProfilePhoto() {
               Swaraj Ingale
             </div>
             <div style={{ fontSize: "11px", color: "#8a8580", fontFamily: "var(--font-mono)" }}>
-              Backend Developer
+              Backend Engineer
             </div>
           </div>
         </motion.div>
@@ -336,7 +336,7 @@ function ProfilePhoto() {
 
 function TechMarquee() {
   const techs = [
-    "Python", "Django", "PostgreSQL", "Docker", "Redis",
+    "Python", "Django", "FastAPI", "PostgreSQL", "Docker", "Redis",
     "REST APIs", "Celery", "Next.js", "Git", "Linux",
     "WebSocket", "NVIDIA CUDA", "Microservices", "CI/CD",
   ];
@@ -585,7 +585,7 @@ export default function Hero() {
                   color: "#6a6560",
                 }}
               >
-                Backend Developer — Python, Django &amp; REST APIs
+                Backend Engineer — Python, Django &amp; REST APIs
               </span>
             </motion.div>
 

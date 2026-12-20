@@ -25,10 +25,10 @@ export const SITE = {
   name: "Swaraj Ingale",
   shortName: "Swaraj.dev",
   alternateNames: ["Swaraj", "Swaraj-Ingale09"],
-  jobTitle: "Backend Developer",
-  tagline: "Backend Developer — Python, Django & Scalable Systems",
+  jobTitle: "Backend Engineer",
+  tagline: "Backend Engineer — Python, Django & Scalable Systems",
   description:
-    "Official portfolio of Swaraj Ingale — Backend Developer specializing in Python, Django, REST APIs, PostgreSQL, Redis, Docker, and scalable full-stack architectures. Explore ResumeForge, NexusIDE, AcademiaAI, and live engineering standards.",
+    "Official portfolio of Swaraj Ingale — Backend Engineer specializing in Python, Django, DRF, FastAPI, PostgreSQL, Redis, Docker, and scalable backend architectures. Explore ResumeForge, AcademiaAI, SYNAPSE-ONE, NexusIDE, and live engineering standards.",
   email: "swarajingale33@gmail.com",
   github: "https://github.com/Swaraj-Ingale09",
   linkedin: "https://www.linkedin.com/in/swaraj-ingale/",

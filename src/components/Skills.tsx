@@ -18,7 +18,10 @@ const skills = [
   { name: "JavaScript", cat: "Languages", level: 85, desc: "Full-stack scripting & async runtime" },
   { name: "SQL", cat: "Languages", level: 88, desc: "Complex queries & optimization" },
   { name: "C++", cat: "Languages", level: 78, desc: "Performance-critical parallel code" },
+  { name: "C", cat: "Languages", level: 76, desc: "Procedural fundamentals & memory model" },
   { name: "Django", cat: "Frameworks", level: 93, desc: "Secure backend middleware server" },
+  { name: "Django REST Framework", cat: "Frameworks", level: 93, desc: "Serializers, viewsets & auth backends" },
+  { name: "FastAPI", cat: "Frameworks", level: 89, desc: "Async Python APIs & Pydantic contracts" },
   { name: "Flask", cat: "Frameworks", level: 85, desc: "Microservice endpoints & routing" },
   { name: "React.js", cat: "Frameworks", level: 82, desc: "Component-driven UI systems" },
   { name: "REST APIs", cat: "Frameworks", level: 90, desc: "High-throughput API architectures" },
@@ -30,6 +33,9 @@ const skills = [
   { name: "Docker", cat: "Tools", level: 88, desc: "Containerized deployments" },
   { name: "Git", cat: "Tools", level: 90, desc: "Version control & CI/CD pipelines" },
   { name: "Linux", cat: "Tools", level: 87, desc: "Server administration & shell" },
+  { name: "Celery", cat: "Tools", level: 85, desc: "Async task queues & scheduled jobs" },
+  { name: "GitHub Actions", cat: "Tools", level: 86, desc: "CI pipelines & automated test gates" },
+  { name: "Postman", cat: "Tools", level: 84, desc: "API exploration & request testing" },
 ];
 
 const extras = [

@@ -118,8 +118,9 @@ export default function CommandPalette() {
         },
       },
       { id: "proj-resumeforge", label: "Open ResumeForge", subtitle: "AI Resume Builder & ATS Optimizer", group: "Projects", keywords: "ats resume ai django nextjs", icon: Layers, run: () => openProjectCaseStudy("ResumeForge") },
+      { id: "proj-academiaai", label: "Open AcademiaAI", subtitle: "9-module academic integrity platform", group: "Projects", keywords: "plagiarism detector llm groq", icon: Layers, run: () => openProjectCaseStudy("AcademiaAI") },
+      { id: "proj-synapseone", label: "Open SYNAPSE-ONE", subtitle: "Persistent Multi-Model AI Workstation", group: "Projects", keywords: "ai workstation fastapi mcp sse durable jobs", icon: Layers, run: () => openProjectCaseStudy("SYNAPSE-ONE") },
       { id: "proj-nexuside", label: "Open NexusIDE", subtitle: "Browser IDE with Code X-Ray", group: "Projects", keywords: "ide compiler docker sandbox monaco", icon: Code2, run: () => openProjectCaseStudy("NexusIDE") },
-      { id: "proj-academiaai", label: "Open AcademiaAI", subtitle: "11-tool academic integrity platform", group: "Projects", keywords: "plagiarism detector llm groq", icon: Layers, run: () => openProjectCaseStudy("AcademiaAI") },
       {
         id: "act-copy-email",
         label: "Copy email address",

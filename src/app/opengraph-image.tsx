@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
 import { SITE } from "@/lib/site";
 
-export const alt = `${SITE.name} — Backend Developer (Python, Django, REST APIs)`;
+export const alt = `${SITE.name} — Backend Engineer (Python, Django, DRF)`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const projects = ["NexusIDE", "ResumeForge", "AcademiaAI"];
+const projects = ["ResumeForge", "AcademiaAI", "SYNAPSE-ONE", "NexusIDE"];
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -59,7 +59,7 @@ export default function OpengraphImage() {
             marginTop: 18,
           }}
         >
-          Backend Developer — Python · Django · REST APIs
+          Backend Engineer — Python · Django · DRF
         </div>
 
         <div style={{ display: "flex", gap: 18, marginTop: 52 }}>

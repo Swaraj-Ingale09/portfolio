@@ -36,10 +36,10 @@ const suggestions = [
 
 const botReplies: Record<string, string[]> = {
   skills: [
-    "My core tech stack includes:\n\n**Frontend:** React, Next.js, TypeScript, Tailwind CSS\n**Backend:** Python, Django, DRF, REST APIs\n**Database:** PostgreSQL, Redis\n**DevOps:** Docker, Git, Linux, CI/CD\n**AI:** Ollama, Groq, scikit-learn\n\nI'm passionate about building scalable, performant systems with clean architecture.",
+    "My core tech stack includes:\n\n**Frontend:** React, Next.js, TypeScript, Tailwind CSS\n**Backend:** Python, Django, DRF, FastAPI, REST APIs\n**Database:** PostgreSQL, Redis\n**DevOps:** Docker, Git, Linux, CI/CD\n**AI:** Ollama, Groq, scikit-learn\n\nI'm passionate about building scalable, performant systems with clean architecture.",
   ],
   projects: [
-    "I've built three products:\n\n**NexusIDE** — a browser IDE whose Code X-Ray traces execution step by step through animated visualizations\n**ResumeForge** — an AI resume builder with a live ATS score against the job you're applying for\n**AcademiaAI** — an academic-integrity suite with 11 tools: plagiarism checks, AI-content detection, humanizing and more\n\nCheck out the Projects section above for detailed case studies!",
+    "I've built four products:\n\n**ResumeForge** — an AI resume builder with a live ATS score against the job you're applying for\n**AcademiaAI** — an academic-integrity suite with 9 analysis modules: plagiarism checks, AI-content detection, citations and more\n**SYNAPSE-ONE** — a persistent AI workstation with durable background jobs and an MCP server\n**NexusIDE** — a browser IDE whose Code X-Ray traces execution step by step through animated visualizations\n\nCheck out the Projects section above for detailed case studies!",
   ],
   services: [
     "Here's what I can help with:\n\n**Full-Stack Development** — end-to-end web apps with Django & Next.js\n**Backend APIs** — DRF REST services with auth and background jobs\n**AI Integration** — LLM features via Ollama, Groq & OpenAI\n**Frontends** — responsive, polished React interfaces\n**Deployment** — Docker-based setups\n\nLet's discuss your project!",
@@ -48,7 +48,7 @@ const botReplies: Record<string, string[]> = {
     "You can reach me through:\n\n**Email:** swarajingale33@gmail.com\n**LinkedIn:** linkedin.com/in/swaraj-ingale\n**GitHub:** github.com/Swaraj-Ingale09\n\nOr use the contact form on this page!",
   ],
   hello: [
-    "Hey there! Welcome to the portfolio. Swaraj is a backend developer who builds robust systems — ask me about his skills, projects, or experience.",
+    "Hey there! Welcome to the portfolio. Swaraj is a backend engineer who builds robust systems — ask me about his skills, projects, or experience.",
   ],
   thanks: [
     "You're welcome! Feel free to ask anything else. I'm here to help!",
