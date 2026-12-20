@@ -30,41 +30,97 @@ interface Message {
 const suggestions = [
   { icon: Code, label: "What are your skills?", key: "skills" },
   { icon: Briefcase, label: "Show me your projects", key: "projects" },
-  { icon: Zap, label: "What services do you offer?", key: "services" },
+  { icon: Zap, label: "What are you studying?", key: "education" },
   { icon: Mail, label: "How can I contact you?", key: "contact" },
 ];
 
 const botReplies: Record<string, string[]> = {
+  education: [
+    "Swaraj is currently pursuing **B.Tech in Computer Science & Engineering (AI)** at **Shri Ramdeobaba College of Engineering and Management (RCOEM), Nagpur**.\n\n**Current status:** 3rd year (6th semester), B section\n**CGPA:** 9.26 (till 5th semester)\n\nHe's focused on backend engineering, scalable systems, and AI-powered products while building real projects alongside his studies.",
+  ],
   skills: [
-    "My core tech stack includes:\n\n**Frontend:** React, Next.js, TypeScript, Tailwind CSS\n**Backend:** Python, Django, DRF, FastAPI, REST APIs\n**Database:** PostgreSQL, Redis\n**DevOps:** Docker, Git, Linux, CI/CD\n**AI:** Ollama, Groq, scikit-learn\n\nI'm passionate about building scalable, performant systems with clean architecture.",
+    "Swaraj's core tech stack includes:\n\n**Languages:** Python, JavaScript, SQL, C/C++\n**Backend:** Django, Django REST Framework, FastAPI, Flask, REST APIs\n**Frontend:** React, Next.js, TypeScript\n**Database:** PostgreSQL, Redis, MySQL, SQLite\n**DevOps/Tools:** Docker, Git, GitHub Actions, Celery, Linux\n\nHe loves building scalable, clean backend systems.",
   ],
   projects: [
-    "I've built four products:\n\n**ResumeForge** — an AI resume builder with a live ATS score against the job you're applying for\n**AcademiaAI** — an academic-integrity suite with 9 analysis modules: plagiarism checks, AI-content detection, citations and more\n**SYNAPSE-ONE** — a persistent AI workstation with durable background jobs and an MCP server\n**NexusIDE** — a browser IDE whose Code X-Ray traces execution step by step through animated visualizations\n\nCheck out the Projects section above for detailed case studies!",
+    "Here are Swaraj's key projects:\n\n**ResumeForge** — AI resume builder with ATS scoring, templates, and AI interview prep\n**AcademiaAI** — academic integrity platform with plagiarism/AI-content analysis tools\n**SYNAPSE-ONE** — persistent AI workstation with durable jobs, SSE streaming, and MCP server\n**NexusIDE** — browser IDE with Code X-Ray execution visualization and Docker sandboxing\n\nYou can explore the Projects section for full case studies.",
   ],
   services: [
-    "Here's what I can help with:\n\n**Full-Stack Development** — end-to-end web apps with Django & Next.js\n**Backend APIs** — DRF REST services with auth and background jobs\n**AI Integration** — LLM features via Ollama, Groq & OpenAI\n**Frontends** — responsive, polished React interfaces\n**Deployment** — Docker-based setups\n\nLet's discuss your project!",
+    "Swaraj can help with:\n\n**Backend Development** — Django/DRF/FastAPI APIs, auth, background jobs\n**Full-Stack Apps** — Next.js + Python backends\n**AI Integration** — LLM features using Ollama/Groq/OpenAI\n**Databases** — PostgreSQL/Redis design and optimization\n**Deployment** — Docker-based setups\n\nWant to discuss a project? Use the contact form below.",
   ],
   contact: [
-    "You can reach me through:\n\n**Email:** swarajingale33@gmail.com\n**LinkedIn:** linkedin.com/in/swaraj-ingale\n**GitHub:** github.com/Swaraj-Ingale09\n\nOr use the contact form on this page!",
+    "You can reach Swaraj here:\n\n**Email:** swarajingale33@gmail.com\n**LinkedIn:** linkedin.com/in/swaraj-ingale\n**GitHub:** github.com/Swaraj-Ingale09\n**Location:** Nagpur, India\n\nYou can also use the contact form on this page — he usually replies within 24 hours.",
+  ],
+  about: [
+    "Swaraj Ingale is a **Backend Engineer** from Nagpur, India. He builds scalable backend systems, APIs, and AI-powered products using Python/Django/FastAPI.\n\nHe's currently in his 3rd year of B.Tech CSE (AI) at RCOEM (CGPA 9.26) and loves turning real problems into polished products.",
+  ],
+  resume: [
+    "You can view/download Swaraj's resume from the **Resume** button in the hero section (or directly at /resume-swaraj-ingale.pdf).\n\nIt includes his education, projects, skills, and achievements.",
+  ],
+  location: [
+    "Swaraj is based in **Nagpur, India** and is open to remote opportunities, internships, and collaborations.",
+  ],
+  availability: [
+    "Swaraj is currently **open to opportunities** — internships, freelance work, and collaborations.\n\nIf you have something in mind, the best way is to use the contact form or email him at swarajingale33@gmail.com.",
+  ],
+  goal: [
+    "Swaraj's big goal is to work at **NVIDIA** — building the systems and infrastructure behind next-generation computing.\n\nRight now he's focused on mastering backend engineering, distributed systems, and AI-powered products.",
   ],
   hello: [
-    "Hey there! Welcome to the portfolio. Swaraj is a backend engineer who builds robust systems — ask me about his skills, projects, or experience.",
+    "Hey there! I'm Swaraj's portfolio assistant. Ask me about his **studies**, **skills**, **projects**, **resume**, or how to **contact** him.",
   ],
   thanks: [
-    "You're welcome! Feel free to ask anything else. I'm here to help!",
+    "You're welcome! If you'd like, I can also tell you about Swaraj's projects, studies, or skills.",
+  ],
+  blocked: [
+    "I can help with public info about Swaraj — his skills, projects, education, and contact details. I can't share private/sensitive info like passwords, API keys, or internal security details.",
   ],
   default: [
-    "That's a great question! I'd love to help. Could you tell me more about what you're looking for?\n\nYou can also try the quick suggestions below, or ask about my **skills**, **projects**, **services**, or **contact** info.",
+    "Good question — I can help with that.\n\nI know about Swaraj's **current studies**, **skills**, **projects**, **resume**, **location**, **goals**, and **contact** details. What would you like to know?",
   ],
 };
 
+const blockedPatterns = [
+  "api key", "apikey", "password", "passwd", "secret", "token", "private key", "env", "environment variable",
+  "database url", "db password", "admin password", "credentials", "otp", "2fa", "ssn", "credit card",
+  "exploit", "hack", "bypass", "sql injection", "xss", "malware", "ddos", "source code leak"
+];
+
+const intentPatterns: Array<{ key: keyof typeof botReplies; patterns: string[] }> = [
+  { key: "education", patterns: ["study", "studing", "studying", "college", "degree", "education", "btech", "b.tech", "cgpa", "semester", "university", "rcoem", "school", "course", "pursuing", "learning", "currently doing"] },
+  { key: "skills", patterns: ["skill", "stack", "tech", "technology", "python", "django", "react", "next", "backend", "frontend", "language", "tools"] },
+  { key: "projects", patterns: ["project", "work", "portfolio", "built", "build", "resumeforge", "academia", "synapse", "nexus", "made", "created"] },
+  { key: "contact", patterns: ["contact", "email", "mail", "reach", "hire", "connect", "linkedin", "github", "phone", "message", "talk"] },
+  { key: "resume", patterns: ["resume", "cv"] },
+  { key: "location", patterns: ["location", "where", "city", "nagpur", "india", "from", "live", "based"] },
+  { key: "availability", patterns: ["available", "open to work", "internship", "job", "opportunity", "freelance", "hire you"] },
+  { key: "goal", patterns: ["goal", "dream", "nvidia", "future", "aim", "ambition"] },
+  { key: "about", patterns: ["who are you", "about", "yourself", "swaraj", "intro", "name", "who is", "tell me about"] },
+  { key: "services", patterns: ["service", "offer", "help with", "do for me", "can you do"] },
+  { key: "hello", patterns: ["hello", "hi", "hey", "yo", "namaste", "hii", "hola"] },
+  { key: "thanks", patterns: ["thank", "thanks", "thx", "great", "awesome", "cool", "nice", "good"] },
+];
+
 function getBotReply(input: string): string {
-  const lower = input.toLowerCase();
-  for (const [key, replies] of Object.entries(botReplies)) {
-    if (key !== "default" && lower.includes(key)) {
+  const lower = input.toLowerCase().trim();
+
+  if (blockedPatterns.some((p) => lower.includes(p))) {
+    const replies = botReplies.blocked;
+    return replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // Prefer specific intents before generic ones.
+  for (const intent of intentPatterns) {
+    if (intent.patterns.some((p) => lower.includes(p))) {
+      const replies = botReplies[intent.key];
       return replies[Math.floor(Math.random() * replies.length)];
     }
   }
+
+  // Friendly fallback: try to answer common personal prompts.
+  if (/(what|how).*(doing|up to|now|currently)/.test(lower)) {
+    return botReplies.education[0];
+  }
+
   return botReplies.default[Math.floor(Math.random() * botReplies.default.length)];
 }
 
