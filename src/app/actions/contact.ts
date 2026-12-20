@@ -1,0 +1,240 @@
+"use server";
+
+import { headers } from "next/headers";
+import { Resend } from "resend";
+import {
+  isValidEmail,
+  sanitizeMultiLine,
+  sanitizeSingleLine,
+  MAX_FIELD_LENGTHS,
+} from "@/lib/sanitize";
+
+/**
+ * Contact form Server Action — delivers messages to the owner's inbox via Resend.
+ *
+ * Env vars (set in .env.local / Vercel project settings — never committed):
+ *   RESEND_API_KEY      — required; API key from https://resend.com/api-keys
+ *   CONTACT_TO_EMAIL    — optional; defaults to swarajingale33@gmail.com
+ *   CONTACT_FROM_EMAIL  — optional; defaults to Resend's onboarding sender.
+ *                         After verifying a domain in Resend (e.g. swaraj.dev),
+ *                         set this to something like "Portfolio <hi@swaraj.dev>".
+ */
+
+export type ContactFieldErrors = Partial<
+  Record<"name" | "email" | "subject" | "message", string>
+>;
+
+export interface ContactFormState {
+  status: "idle" | "sent" | "error";
+  message: string;
+  errors: ContactFieldErrors;
+}
+
+const DEFAULT_TO = "swarajingale33@gmail.com";
+const DEFAULT_FROM = "Swaraj Portfolio <onboarding@resend.dev>";
+
+/** Best-effort in-memory rate limit: 5 messages / minute / IP (per server instance). */
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 5;
+const hitLog = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hitLog.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX) {
+    hitLog.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  hitLog.set(ip, recent);
+  // Opportunistic cleanup so the map cannot grow without bound.
+  if (hitLog.size > 1_000) {
+    for (const [key, times] of hitLog) {
+      if (times.every((t) => now - t >= RATE_WINDOW_MS)) hitLog.delete(key);
+    }
+  }
+  return false;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function buildEmailHtml(params: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}): string {
+  const { name, email, subject, message } = params;
+  const paragraphs = message
+    .split("\n")
+    .map((line) =>
+      line.trim()
+        ? `<p style="margin:0 0 12px;font-size:15px;line-height:1.7;color:#2d2a26;">${escapeHtml(line)}</p>`
+        : `<p style="margin:0 0 12px;font-size:15px;line-height:1.7;">&nbsp;</p>`
+    )
+    .join("");
+
+  return `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background:#faf7f2;font-family:Georgia,'Times New Roman',serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf7f2;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e8e0d8;border-radius:16px;overflow:hidden;">
+            <tr>
+              <td style="padding:4px;background:linear-gradient(90deg,#b8956a,#c27c7c,#7d8c6e);font-size:0;line-height:0;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td style="padding:28px 32px 8px;">
+                <p style="margin:0 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#8a8580;">Portfolio contact form</p>
+                <h1 style="margin:0 0 16px;font-size:24px;font-weight:700;color:#1a1816;">${escapeHtml(subject)}</h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 32px;">
+                <div style="border-left:3px solid #b8956a;padding-left:16px;">${paragraphs}</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 32px 8px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #ece5de;">
+                  <tr>
+                    <td style="padding:14px 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8a8580;">From</td>
+                    <td align="right" style="padding:14px 0 4px;font-size:14px;color:#1a1816;"><strong>${escapeHtml(name)}</strong> &lt;<a href="mailto:${escapeHtml(email)}" style="color:#a07850;text-decoration:none;">${escapeHtml(email)}</a>&gt;</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0 0 14px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8a8580;">Received</td>
+                    <td align="right" style="padding:0 0 14px;font-size:13px;color:#5a5550;">${new Date().toUTCString()}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 28px;">
+                <p style="margin:0;font-size:12px;color:#8a8580;">Sent from the portfolio contact form at <a href="https://swaraj.dev" style="color:#a07850;text-decoration:none;">swaraj.dev</a>. Hit <em>Reply</em> to respond directly to the visitor.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+export async function sendContactEmail(
+  formData: FormData
+): Promise<ContactFormState> {
+  // Honeypot: real visitors never see this field. Bots that fill it get a
+  // fake success so they learn nothing and waste no further requests.
+  const honeypot = String(formData.get("website") ?? "").trim();
+  if (honeypot !== "") {
+    return {
+      status: "sent",
+      message: "Thanks! Your message has been sent.",
+      errors: {},
+    };
+  }
+
+  const requestHeaders = await headers();
+  const ip =
+    requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    requestHeaders.get("x-real-ip") ||
+    "unknown";
+
+  if (isRateLimited(ip)) {
+    return {
+      status: "error",
+      message:
+        "You've sent several messages in the last minute — please wait a moment and try again.",
+      errors: {},
+    };
+  }
+
+  // Server-side validation (never trust the client).
+  const name = sanitizeSingleLine(
+    String(formData.get("name") ?? ""),
+    MAX_FIELD_LENGTHS.name
+  );
+  const rawEmail = String(formData.get("email") ?? "").trim();
+  const email = rawEmail.slice(0, MAX_FIELD_LENGTHS.email);
+  const subject = sanitizeSingleLine(
+    String(formData.get("subject") ?? ""),
+    MAX_FIELD_LENGTHS.subject
+  );
+  const message = sanitizeMultiLine(
+    String(formData.get("message") ?? ""),
+    MAX_FIELD_LENGTHS.message
+  );
+
+  const errors: ContactFieldErrors = {};
+  if (!name) errors.name = "Name is required";
+  if (!rawEmail) errors.email = "Email is required";
+  else if (!isValidEmail(email))
+    errors.email = "Please enter a valid email address";
+  if (!message) errors.message = "Message is required";
+
+  if (Object.keys(errors).length > 0) {
+    return {
+      status: "error",
+      message: "Please fix the highlighted fields and try again.",
+      errors,
+    };
+  }
+
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.error(
+      "[contact] RESEND_API_KEY is not set — message rejected. Add it to .env.local (dev) or Vercel project settings (prod)."
+    );
+    return {
+      status: "error",
+      message:
+        "The contact service isn't configured yet — please email swarajingale33@gmail.com directly.",
+      errors: {},
+    };
+  }
+
+  try {
+    const resend = new Resend(apiKey);
+    const { error } = await resend.emails.send({
+      from: process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM,
+      to: [process.env.CONTACT_TO_EMAIL || DEFAULT_TO],
+      replyTo: email,
+      subject: subject || `Portfolio enquiry from ${name}`,
+      text: `${message}\n\n— ${name}\n${email}`,
+      html: buildEmailHtml({ name, email, subject: subject || `Portfolio enquiry from ${name}`, message }),
+    });
+
+    if (error) {
+      console.error("[contact] Resend API error:", error);
+      return {
+        status: "error",
+        message:
+          "Something went wrong while sending — please email swarajingale33@gmail.com directly.",
+        errors: {},
+      };
+    }
+
+    return {
+      status: "sent",
+      message: `Thanks ${name.split(" ")[0]} — your message is on its way. I usually reply within 24 hours.`,
+      errors: {},
+    };
+  } catch (err) {
+    console.error("[contact] Unexpected send failure:", err);
+    return {
+      status: "error",
+      message:
+        "Something went wrong while sending — please email swarajingale33@gmail.com directly.",
+      errors: {},
+    };
+  }
+}

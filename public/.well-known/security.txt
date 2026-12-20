@@ -1,0 +1,5 @@
+Contact: mailto:swarajingale33@gmail.com
+Expires: 2027-12-20T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://swaraj.dev/.well-known/security.txt
+Policy: https://swaraj.dev/standards

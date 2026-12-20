@@ -1,0 +1,11 @@
+/* TEAM */
+Developer: Swaraj Ingale
+Role: Backend & Full-Stack Developer
+GitHub: https://github.com/Swaraj-Ingale09
+LinkedIn: https://www.linkedin.com/in/swaraj-ingale/
+Contact: swarajingale33@gmail.com
+
+/* SITE */
+Standards: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, Framer Motion
+Security: Nonce-based CSP, OWASP Headers, RFC 9116 security.txt
+Last update: 2026-12-20

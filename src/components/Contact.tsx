@@ -1,0 +1,685 @@
+"use client";
+
+import { useRef, useState, useId } from "react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
+import { Mail, MapPin, Send, Phone, ArrowUpRight, Sparkles, MessageCircle, Clock, CheckCircle2, Copy, Check } from "lucide-react";
+import { GithubIcon, LinkedinIcon } from "./Icons";
+import LampEffect from "./LampEffect";
+import Magnetic from "./Magnetic";
+import { buildSafeMailtoHref, isValidEmail, MAX_FIELD_LENGTHS } from "@/lib/sanitize";
+import {
+  sendContactEmail,
+  type ContactFormState,
+} from "@/app/actions/contact";
+
+/** Idle state for the contact form result (kept out of the "use server" file
+ *  so Next doesn't register it as an invokable server reference). */
+const INITIAL_CONTACT_STATE: ContactFormState = {
+  status: "idle",
+  message: "",
+  errors: {},
+};
+
+function FloatingInput({
+  label,
+  type = "text",
+  name,
+  autoComplete,
+  inputMode,
+  maxLength,
+  value,
+  onChange,
+  error,
+  focused,
+  onFocus,
+  onBlur,
+  multiline = false,
+  icon: Icon,
+}: {
+  label: string;
+  type?: string;
+  name: string;
+  autoComplete?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  maxLength?: number;
+  value: string;
+  onChange: (v: string) => void;
+  error?: string;
+  focused: boolean;
+  onFocus: () => void;
+  onBlur: () => void;
+  multiline?: boolean;
+  icon?: typeof Mail;
+}) {
+  const isFloating = focused || value.length > 0;
+  const fieldId = useId();
+  const errorId = `${fieldId}-error`;
+
+  return (
+    <div style={{ position: "relative", marginBottom: "4px" }}>
+      <div style={{ position: "relative" }}>
+        {Icon && (
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "14px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              zIndex: 2,
+              color: focused ? "#b8956a" : "#8a8580",
+              transition: "color 0.3s",
+              display: multiline ? "none" : "flex",
+            }}
+          >
+            <Icon size={16} />
+          </div>
+        )}
+        {multiline ? (
+          <textarea
+            id={fieldId}
+            name={name}
+            maxLength={maxLength}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
+            suppressHydrationWarning
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            rows={5}
+            style={{
+              width: "100%",
+              padding: "28px 16px 10px",
+              borderRadius: "16px",
+              border: `1.5px solid ${error ? "#c27c7c" : focused ? "rgba(184,149,106,0.5)" : "rgba(224,216,208,0.6)"}`,
+              background: focused ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.4)",
+              backdropFilter: "blur(12px)",
+              fontSize: "14px",
+              color: "#1a1816",
+              fontFamily: "var(--font-sans)",
+              resize: "vertical",
+              outline: "none",
+              transition: "border-color 0.4s cubic-bezier(0.22,1,0.36,1), background 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s cubic-bezier(0.22,1,0.36,1)",
+              lineHeight: 1.6,
+              boxShadow: focused ? "0 0 0 4px rgba(184,149,106,0.06), 0 4px 20px rgba(0,0,0,0.04)" : "none",
+            }}
+          />
+        ) : (
+          <input
+            id={fieldId}
+            name={name}
+            autoComplete={autoComplete}
+            inputMode={inputMode}
+            maxLength={maxLength}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
+            suppressHydrationWarning
+            type={type}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            style={{
+              width: "100%",
+              padding: "22px 16px 8px",
+              borderRadius: "16px",
+              border: `1.5px solid ${error ? "#c27c7c" : focused ? "rgba(184,149,106,0.5)" : "rgba(224,216,208,0.6)"}`,
+              background: focused ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.4)",
+              backdropFilter: "blur(12px)",
+              fontSize: "14px",
+              color: "#1a1816",
+              fontFamily: "var(--font-sans)",
+              outline: "none",
+              transition: "border-color 0.4s cubic-bezier(0.22,1,0.36,1), background 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s cubic-bezier(0.22,1,0.36,1)",
+              boxShadow: focused ? "0 0 0 4px rgba(184,149,106,0.06), 0 4px 20px rgba(0,0,0,0.04)" : "none",
+              paddingLeft: Icon ? "40px" : "16px",
+            }}
+          />
+        )}
+        <label
+          htmlFor={fieldId}
+          style={{
+            position: "absolute",
+            left: Icon ? (multiline ? "16px" : "40px") : "16px",
+            top: isFloating ? "8px" : multiline ? "20px" : "14px",
+            fontSize: isFloating ? "10px" : "14px",
+            fontFamily: "var(--font-mono)",
+            letterSpacing: isFloating ? "0.12em" : "0.02em",
+            textTransform: isFloating ? "uppercase" : "none",
+            color: focused ? "#a07850" : error ? "#b85656" : "#6a6560",
+            pointerEvents: "none",
+            transition: "top 0.3s cubic-bezier(0.22,1,0.36,1), font-size 0.3s cubic-bezier(0.22,1,0.36,1), letter-spacing 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1)",
+            fontWeight: isFloating ? 600 : 400,
+          }}
+        >
+          {label}
+        </label>
+      </div>
+      <AnimatePresence>
+        {error && (
+          <motion.span
+            id={errorId}
+            role="alert"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            style={{ fontSize: "11px", color: "#b85656", marginTop: "6px", display: "block", fontFamily: "var(--font-mono)" }}
+          >
+            {error}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default function Contact() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [focused, setFocused] = useState<string | null>(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+
+  // Server Action result: validated and delivered on the server via Resend.
+  // All state transitions happen in event handlers (no effects).
+  const [result, setResult] = useState<ContactFormState>(INITIAL_CONTACT_STATE);
+  const [isPending, setIsPending] = useState(false);
+
+  const validate = (): Record<string, string> => {
+    const errs: Record<string, string> = {};
+    if (!form.name.trim()) errs.name = "Name is required";
+    else if (form.name.trim().length > MAX_FIELD_LENGTHS.name) errs.name = `Max ${MAX_FIELD_LENGTHS.name} characters`;
+    if (!form.email.trim()) errs.email = "Email is required";
+    else if (!isValidEmail(form.email)) errs.email = "Please enter a valid email address";
+    if (!form.message.trim()) errs.message = "Message is required";
+    else if (form.message.trim().length > MAX_FIELD_LENGTHS.message) errs.message = `Max ${MAX_FIELD_LENGTHS.message} characters`;
+    setErrors(errs);
+    return errs;
+  };
+
+  // Editing a field clears its validation error as soon as the visitor types.
+  const updateField = (field: keyof typeof form, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    if (result.status === "sent") setResult(INITIAL_CONTACT_STATE);
+  };
+
+  // Instant client-side validation first; the Server Action re-validates
+  // authoritatively on the server before anything is sent.
+  const handleAction = async (formData: FormData) => {
+    const errs = validate();
+    if (Object.keys(errs).length > 0) {
+      window.setTimeout(() => {
+        document.querySelector<HTMLElement>('#contact-form [aria-invalid="true"]')?.focus();
+      }, 0);
+      return;
+    }
+    setIsPending(true);
+    try {
+      const res = await sendContactEmail(formData);
+      setResult(res);
+      if (res.status === "sent") {
+        setForm({ name: "", email: "", subject: "", message: "" });
+        setErrors({});
+      } else if (Object.keys(res.errors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...res.errors }));
+        const first = Object.keys(res.errors)[0];
+        document.querySelector<HTMLElement>(`#contact-form [name="${first}"]`)?.focus();
+      }
+    } catch {
+      setResult({
+        status: "error",
+        message: "Something went wrong — please email swarajingale33@gmail.com directly.",
+        errors: {},
+      });
+    } finally {
+      setIsPending(false);
+    }
+  };
+
+  // Fallback mailto built from whatever is currently in the form, so a
+  // visitor can still reach Swaraj if the send service is unavailable.
+  const fallbackMailto = buildSafeMailtoHref({
+    recipient: "swarajingale33@gmail.com",
+    name: form.name,
+    email: form.email,
+    subject: form.subject,
+    message: form.message,
+  });
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText("swarajingale33@gmail.com");
+      setCopiedEmail(true);
+      setCopyError(false);
+      window.setTimeout(() => setCopiedEmail(false), 2200);
+    } catch {
+      setCopyError(true);
+      window.setTimeout(() => setCopyError(false), 4000);
+    }
+  };
+
+  return (
+    <section
+      id="contact"
+      style={{
+        position: "relative",
+        padding: "clamp(80px, 12vw, 160px) clamp(24px, 5vw, 80px)",
+        overflow: "hidden",
+      }}
+    >
+      <div className="section-num">05</div>
+
+      {/* Background ambient */}
+      <div style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden" }}>
+        <motion.div
+          animate={{ x: [0, 20, -15, 0], y: [0, -15, 20, 0], scale: [1, 1.05, 0.97, 1] }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+          style={{
+            position: "absolute", bottom: "10%", right: "10%",
+            width: "350px", height: "350px", borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(184,149,106,0.05), transparent 70%)",
+            filter: "blur(60px)",
+          }}
+        />
+        <motion.div
+          animate={{ x: [0, -15, 20, 0], y: [0, 20, -10, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 4 }}
+          style={{
+            position: "absolute", top: "20%", left: "5%",
+            width: "300px", height: "300px", borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(194,124,124,0.04), transparent 70%)",
+            filter: "blur(50px)",
+          }}
+        />
+      </div>
+
+      <div ref={ref} style={{ maxWidth: "1100px", margin: "0 auto", position: "relative", zIndex: 10 }}>
+        {/* Section header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          style={{ marginBottom: "72px" }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
+            <div style={{ width: "40px", height: "1px", background: "linear-gradient(90deg, #b8956a, transparent)" }} />
+            <span style={{ fontSize: "11px", fontFamily: "var(--font-mono)", letterSpacing: "0.3em", textTransform: "uppercase", color: "#6a6560" }}>
+              Get In Touch
+            </span>
+          </div>
+          <h2 style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", fontWeight: 800, letterSpacing: "-0.03em", fontFamily: "var(--font-serif)", color: "#1a1816", lineHeight: 1.1 }}>
+            Let&apos;s <span className="grad-text">connect</span>
+          </h2>
+          <p style={{ marginTop: "16px", fontSize: "15px", color: "#5a5550", maxWidth: "480px", lineHeight: 1.7 }}>
+            Have a project in mind or want to discuss backend architecture? I&apos;d love to hear from you.
+          </p>
+        </motion.div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: "64px", alignItems: "start" }}>
+          {/* Left - Info */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+            transition={{ delay: 0.2, duration: 0.8 }}
+            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+          >
+            {/* Contact cards */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              {[
+                { icon: Mail, label: "Email", value: "swarajingale33@gmail.com", href: "mailto:swarajingale33@gmail.com", color: "#b8956a", desc: "Preferred contact" },
+                { icon: MapPin, label: "Location", value: "Nagpur, India", href: "#", color: "#c27c7c", desc: "Open to remote" },
+                { icon: Phone, label: "Availability", value: "Open to Opportunities", href: "#", color: "#7d8c6e", desc: "Full-time / Internship" },
+              ].map((item, i) => (
+                <motion.a
+                  key={item.label}
+                  href={item.href}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={inView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ delay: 0.3 + i * 0.1, duration: 0.6 }}
+                  whileHover={{ x: 6, transition: { duration: 0.2 } }}
+                  data-hover
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "16px",
+                    padding: "20px 22px",
+                    borderRadius: "18px",
+                    background: "rgba(255,255,255,0.5)",
+                    border: "1px solid rgba(224,216,208,0.5)",
+                    backdropFilter: "blur(12px)",
+                    textDecoration: "none",
+                    color: "inherit",
+                    transition: "background 0.4s, border-color 0.4s, box-shadow 0.4s",
+                    cursor: "pointer",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "48px",
+                      height: "48px",
+                      borderRadius: "14px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: `linear-gradient(135deg, ${item.color}15, ${item.color}08)`,
+                      border: `1px solid ${item.color}15`,
+                      flexShrink: 0,
+                    }}
+                  >
+                    <item.icon size={20} style={{ color: item.color }} />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: "10px", fontFamily: "var(--font-mono)", letterSpacing: "0.12em", textTransform: "uppercase", color: "#8a8580", marginBottom: "3px" }}>
+                      {item.label}
+                    </div>
+                    <div style={{ fontSize: "14px", color: "#1a1816", fontWeight: 600 }}>{item.value}</div>
+                    <div style={{ fontSize: "11px", color: "#8a8580", marginTop: "2px" }}>{item.desc}</div>
+                  </div>
+                  <ArrowUpRight size={14} style={{ color: "#b5aea8" }} />
+                </motion.a>
+              ))}
+            </div>
+
+            {/* Social */}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ delay: 0.6, duration: 0.6 }}
+            >
+              <div style={{ fontSize: "10px", fontFamily: "var(--font-mono)", letterSpacing: "0.15em", textTransform: "uppercase", color: "#8a8580", marginBottom: "14px" }}>
+                Find me on
+              </div>
+              <div style={{ display: "flex", gap: "10px" }}>
+                {[
+                  { icon: GithubIcon, href: "https://github.com/Swaraj-Ingale09", label: "GitHub", external: true },
+                  { icon: LinkedinIcon, href: "https://www.linkedin.com/in/swaraj-ingale/", label: "LinkedIn", external: true },
+                  { icon: Mail, href: "mailto:swarajingale33@gmail.com", label: "Email", external: false },
+                ].map(({ icon: I, href, label, external }) => (
+                  <Magnetic key={href} strength={0.3}>
+                    <motion.a
+                      href={href}
+                      target={external ? "_blank" : undefined}
+                      rel={external ? "noopener noreferrer" : undefined}
+                      aria-label={label}
+                      whileHover={{ scale: 1.1, y: -3 }}
+                      data-hover
+                      style={{
+                        width: "48px",
+                        height: "48px",
+                        borderRadius: "14px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        border: "1px solid rgba(224,216,208,0.5)",
+                        color: "#6a6560",
+                        background: "rgba(255,255,255,0.5)",
+                        backdropFilter: "blur(10px)",
+                        transition: "background 0.3s, border-color 0.3s, color 0.3s",
+                      }}
+                    >
+                      <I size={18} />
+                    </motion.a>
+                  </Magnetic>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Response time badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ delay: 0.7, duration: 0.6 }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "14px 18px",
+                borderRadius: "14px",
+                background: "rgba(125,140,110,0.06)",
+                border: "1px solid rgba(125,140,110,0.12)",
+              }}
+            >
+              <Clock size={14} style={{ color: "#7d8c6e" }} />
+              <span style={{ fontSize: "12px", color: "#5a6b4e", fontFamily: "var(--font-mono)" }}>
+                Usually responds within 24 hours
+              </span>
+            </motion.div>
+          </motion.div>
+
+          {/* Right - Form */}
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+            transition={{ delay: 0.3, duration: 0.8 }}
+          >
+            <LampEffect color="#b8956a">
+              <form
+                action={handleAction}
+                noValidate
+                id="contact-form"
+                style={{
+                  padding: "40px",
+                  borderRadius: "24px",
+                  background: "rgba(255,255,255,0.55)",
+                  border: "1px solid rgba(224,216,208,0.5)",
+                  backdropFilter: "blur(24px) saturate(1.5)",
+                  boxShadow: "0 20px 60px rgba(0,0,0,0.04), 0 8px 24px rgba(184,149,106,0.06)",
+                }}
+              >
+                {/* Form header */}
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "28px" }}>
+                  <div style={{
+                    width: "36px", height: "36px", borderRadius: "10px",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    background: "linear-gradient(135deg, rgba(184,149,106,0.1), rgba(194,124,124,0.08))",
+                  }}>
+                    <MessageCircle size={16} style={{ color: "#b8956a" }} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: "14px", fontWeight: 700, color: "#1a1816" }}>Send a Message</div>
+                    <div style={{ fontSize: "11px", color: "#8a8580", fontFamily: "var(--font-mono)" }}>Name, email &amp; message are required</div>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+                  {/* Honeypot — invisible to humans, fills the form for bots */}
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      left: "-9999px",
+                      width: "1px",
+                      height: "1px",
+                      opacity: 0,
+                      pointerEvents: "none",
+                    }}
+                  />
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+                    <FloatingInput
+                      label="Name"
+                      name="name"
+                      autoComplete="name"
+                      maxLength={MAX_FIELD_LENGTHS.name}
+                      value={form.name}
+                      onChange={(v) => updateField("name", v)}
+                      error={errors.name}
+                      focused={focused === "name"}
+                      onFocus={() => setFocused("name")}
+                      onBlur={() => setFocused(null)}
+                      icon={Mail}
+                    />
+                    <FloatingInput
+                      label="Email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      maxLength={MAX_FIELD_LENGTHS.email}
+                      value={form.email}
+                      onChange={(v) => updateField("email", v)}
+                      error={errors.email}
+                      focused={focused === "email"}
+                      onFocus={() => setFocused("email")}
+                      onBlur={() => setFocused(null)}
+                      icon={Mail}
+                    />
+                  </div>
+                  <FloatingInput
+                    label="Subject"
+                    name="subject"
+                    maxLength={MAX_FIELD_LENGTHS.subject}
+                    value={form.subject}
+                    onChange={(v) => updateField("subject", v)}
+                    focused={focused === "subject"}
+                    onFocus={() => setFocused("subject")}
+                    onBlur={() => setFocused(null)}
+                    icon={Sparkles}
+                  />
+                  <FloatingInput
+                    label="Message"
+                    name="message"
+                    maxLength={MAX_FIELD_LENGTHS.message}
+                    value={form.message}
+                    onChange={(v) => updateField("message", v)}
+                    error={errors.message}
+                    focused={focused === "message"}
+                    onFocus={() => setFocused("message")}
+                    onBlur={() => setFocused(null)}
+                    multiline
+                  />
+
+                  <Magnetic strength={0.2}>
+                    <motion.button
+                      type="submit"
+                      whileHover={{ scale: isPending ? 1 : 1.01, y: isPending ? 0 : -1 }}
+                      whileTap={{ scale: 0.98 }}
+                      disabled={isPending}
+                      className="btn-primary"
+                      suppressHydrationWarning
+                      style={{
+                        padding: "18px 32px",
+                        borderRadius: "16px",
+                        color: "#fff",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "10px",
+                        cursor: isPending ? "wait" : "pointer",
+                        border: "none",
+                        width: "100%",
+                        opacity: isPending ? 0.7 : 1,
+                        fontFamily: "var(--font-sans)",
+                        letterSpacing: "0.01em",
+                      }}
+                    >
+                      {isPending ? (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              width: "14px",
+                              height: "14px",
+                              borderRadius: "50%",
+                              border: "2px solid rgba(255,255,255,0.35)",
+                              borderTopColor: "#fff",
+                              animation: "spin-loader 0.8s linear infinite",
+                              display: "inline-block",
+                            }}
+                          />
+                          Sending your message…
+                        </>
+                      ) : result.status === "sent" ? (
+                        <>
+                          <CheckCircle2 size={16} aria-hidden="true" /> Message sent
+                        </>
+                      ) : (
+                        <>
+                          Send Message <Send size={16} aria-hidden="true" />
+                        </>
+                      )}
+                    </motion.button>
+                  </Magnetic>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    data-hover
+                    style={{
+                      padding: "12px 18px",
+                      borderRadius: "12px",
+                      background: "rgba(255,255,255,0.6)",
+                      border: "1px solid rgba(184,149,106,0.25)",
+                      color: copiedEmail ? "#5a6b4e" : "#4a4540",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      fontFamily: "var(--font-mono)",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "8px",
+                      cursor: "pointer",
+                      width: "100%",
+                    }}
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check size={14} aria-hidden="true" />
+                        Copied swarajingale33@gmail.com
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={14} aria-hidden="true" />
+                        Copy email address instead
+                      </>
+                    )}
+                  </button>
+
+                  {/* Live status: Server Action result + clipboard fallback */}
+                  <div aria-live="polite" style={{ minHeight: "18px" }}>
+                    {result.status === "sent" && (
+                      <p style={{ fontSize: "12px", color: "#5a6b4e", textAlign: "center", lineHeight: 1.6, fontFamily: "var(--font-mono)" }}>
+                        {result.message}{" "}
+                        <a href="mailto:swarajingale33@gmail.com" style={{ color: "#a07850", fontWeight: 600 }}>
+                          Or email me directly
+                        </a>
+                      </p>
+                    )}
+                    {result.status === "error" && (
+                      <p style={{ fontSize: "12px", color: "#b85656", textAlign: "center", lineHeight: 1.6, fontFamily: "var(--font-mono)" }}>
+                        {result.message}{" "}
+                        <a href={fallbackMailto} style={{ color: "#a07850", fontWeight: 600 }}>
+                          Or email me directly
+                        </a>
+                      </p>
+                    )}
+                    {copyError && (
+                      <p style={{ fontSize: "12px", color: "#b85656", textAlign: "center", lineHeight: 1.6, fontFamily: "var(--font-mono)" }}>
+                        Clipboard access was blocked — please email swarajingale33@gmail.com directly.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </form>
+            </LampEffect>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
