@@ -28,6 +28,7 @@ html, html body {
   color: #1a1816;
   font-family: var(--font-sans);
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: light;
@@ -476,11 +477,25 @@ a, button, [role="button"], input, textarea, select {
    RESPONSIVE LAYOUT
    ═══════════════════════════════════════════════════ */
 
+.hero-grid > *,
+.about-grid > *,
+.contact-grid > * {
+  min-width: 0;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+}
+
 @media (max-width: 900px) {
   .hero-grid {
     grid-template-columns: 1fr !important;
     gap: 40px !important;
     min-height: auto !important;
+  }
+  .hero-grid > * {
+    min-width: 0 !important;
+    max-width: 100%;
   }
   .about-grid {
     grid-template-columns: 1fr !important;

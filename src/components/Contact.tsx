@@ -345,7 +345,7 @@ export default function Contact() {
         >
           <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
             <div style={{ width: "40px", height: "1px", background: "linear-gradient(90deg, #b8956a, transparent)" }} />
-            <span style={{ fontSize: "11px", fontFamily: "var(--font-mono)", letterSpacing: "0.3em", textTransform: "uppercase", color: "#6a6560" }}>
+            <span style={{ fontSize: "11px", fontFamily: "var(--font-mono)", letterSpacing: "clamp(0.12em, 1.8vw, 0.3em)", textTransform: "uppercase", color: "#6a6560" }}>
               Get In Touch
             </span>
           </div>

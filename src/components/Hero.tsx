@@ -567,6 +567,7 @@ export default function Hero() {
                 alignItems: "center",
                 gap: "12px",
                 marginBottom: "32px",
+                flexWrap: "wrap",
               }}
             >
               <div
@@ -574,15 +575,19 @@ export default function Hero() {
                   width: "40px",
                   height: "1px",
                   background: "linear-gradient(90deg, #b8956a, transparent)",
+                  flexShrink: 0,
                 }}
               />
               <span
                 style={{
                   fontSize: "11px",
                   fontFamily: "var(--font-mono)",
-                  letterSpacing: "0.3em",
+                  letterSpacing: "clamp(0.12em, 1.8vw, 0.3em)",
                   textTransform: "uppercase",
                   color: "#6a6560",
+                  lineHeight: 1.8,
+                  overflowWrap: "break-word",
+                  minWidth: 0,
                 }}
               >
                 Backend Engineer — Python, Django &amp; REST APIs

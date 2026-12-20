@@ -204,7 +204,7 @@ export default function About() {
               style={{
                 fontSize: "11px",
                 fontFamily: "var(--font-mono)",
-                letterSpacing: "0.3em",
+                letterSpacing: "clamp(0.12em, 1.8vw, 0.3em)",
                 textTransform: "uppercase",
                 color: "#6a6560",
               }}

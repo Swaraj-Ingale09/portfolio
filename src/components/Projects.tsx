@@ -760,7 +760,7 @@ export default function Projects() {
                   transition={{ delay: 0.3, duration: 1 }}
                   style={{ width: "40px", height: "1px", background: "linear-gradient(90deg, transparent, #b8956a)", transformOrigin: "right" }}
                 />
-                <span style={{ fontSize: "11px", fontFamily: "var(--font-mono)", letterSpacing: "0.3em", textTransform: "uppercase", color: "#6a6560" }}>
+                <span style={{ fontSize: "11px", fontFamily: "var(--font-mono)", letterSpacing: "clamp(0.12em, 1.8vw, 0.3em)", textTransform: "uppercase", color: "#6a6560" }}>
                   Selected Projects
                 </span>
                 <motion.div
