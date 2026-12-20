@@ -24,7 +24,8 @@ function buildCsp(nonce: string, isDev: boolean, enforceHttps: boolean): string 
     "img-src 'self' blob: data:",
     "media-src 'self' blob:",
     "font-src 'self' data:",
-    "connect-src 'self'",
+    // Vercel Analytics/Speed Insights beacons (same-origin /_vercel/* is covered by 'self').
+    "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
