@@ -13,29 +13,44 @@ const catColors: Record<string, string> = {
   Tools: "#b8956a",
 };
 
+function proficiencyWidth(level: string): number {
+  switch (level.trim().toLowerCase()) {
+    case "advanced":
+      return 92;
+    case "moderate":
+      return 78;
+    case "intermediate":
+      return 64;
+    case "beginner":
+      return 40;
+    default:
+      return 70;
+  }
+}
+
 const skills = [
-  { name: "Python", cat: "Languages", level: 95, desc: "Core language for AI/ML & backend systems" },
-  { name: "JavaScript", cat: "Languages", level: 85, desc: "Full-stack scripting & async runtime" },
-  { name: "SQL", cat: "Languages", level: 88, desc: "Complex queries & optimization" },
-  { name: "C++", cat: "Languages", level: 78, desc: "Performance-critical parallel code" },
-  { name: "C", cat: "Languages", level: 76, desc: "Procedural fundamentals & memory model" },
-  { name: "Django", cat: "Frameworks", level: 93, desc: "Secure backend middleware server" },
-  { name: "Django REST Framework", cat: "Frameworks", level: 93, desc: "Serializers, viewsets & auth backends" },
-  { name: "FastAPI", cat: "Frameworks", level: 89, desc: "Async Python APIs & Pydantic contracts" },
-  { name: "Flask", cat: "Frameworks", level: 85, desc: "Microservice endpoints & routing" },
-  { name: "React.js", cat: "Frameworks", level: 82, desc: "Component-driven UI systems" },
-  { name: "REST APIs", cat: "Frameworks", level: 90, desc: "High-throughput API architectures" },
-  { name: "Next.js", cat: "Frameworks", level: 80, desc: "Full-stack React framework" },
-  { name: "PostgreSQL", cat: "Databases", level: 91, desc: "Advanced relational database" },
-  { name: "Redis", cat: "Databases", level: 86, desc: "In-memory caching & pub/sub" },
-  { name: "SQLite", cat: "Databases", level: 88, desc: "Lightweight embedded database" },
-  { name: "MySQL", cat: "Databases", level: 85, desc: "Relational schema design & queries" },
-  { name: "Docker", cat: "Tools", level: 88, desc: "Containerized deployments" },
-  { name: "Git", cat: "Tools", level: 90, desc: "Version control & CI/CD pipelines" },
-  { name: "Linux", cat: "Tools", level: 87, desc: "Server administration & shell" },
-  { name: "Celery", cat: "Tools", level: 85, desc: "Async task queues & scheduled jobs" },
-  { name: "GitHub Actions", cat: "Tools", level: 86, desc: "CI pipelines & automated test gates" },
-  { name: "Postman", cat: "Tools", level: 84, desc: "API exploration & request testing" },
+  { name: "Python", cat: "Languages", Proficiency: "Advanced", desc: "Core language for AI/ML & backend systems" },
+  { name: "JavaScript", cat: "Languages", Proficiency: "Moderate", desc: "Full-stack scripting & async runtime" },
+  { name: "SQL", cat: "Languages", Proficiency: "Advanced", desc: "Complex queries & optimization" },
+  { name: "C++", cat: "Languages", Proficiency: "Moderate", desc: "Performance-critical parallel code" },
+  { name: "C", cat: "Languages", Proficiency: "Advanced", desc: "Procedural fundamentals & memory model" },
+  { name: "Django", cat: "Frameworks", Proficiency: "Moderate", desc: "Secure backend middleware server" },
+  { name: "Django REST Framework", cat: "Frameworks", Proficiency: "Moderate", desc: "Serializers, viewsets & auth backends" },
+  { name: "FastAPI", cat: "Frameworks", Proficiency: "Advanced", desc: "Async Python APIs & Pydantic contracts" },
+  { name: "Flask", cat: "Frameworks", Proficiency: "Advanced", desc: "Microservice endpoints & routing" },
+  { name: "React.js", cat: "Frameworks", Proficiency: "Advanced", desc: "Component-driven UI systems" },
+  { name: "REST APIs", cat: "Frameworks", Proficiency: "Intermediate", desc: "High-throughput API architectures" },
+  { name: "Next.js", cat: "Frameworks", Proficiency: "Moderate", desc: "Full-stack React framework" },
+  { name: "PostgreSQL", cat: "Databases", Proficiency: "Advanced", desc: "Advanced relational database" },
+  { name: "Redis", cat: "Databases", Proficiency: "Intermediate", desc: "In-memory caching & pub/sub" },
+  { name: "SQLite", cat: "Databases", Proficiency: "Advanced", desc: "Lightweight embedded database" },
+  { name: "MySQL", cat: "Databases", Proficiency: "Advanced", desc: "Relational schema design & queries" },
+  { name: "Docker", cat: "Tools",Proficiency: "Intermediate", desc: "Containerized deployments" },
+  { name: "Git", cat: "Tools", Proficiency: "Moderate", desc: "Version control & CI/CD pipelines" },
+  // { name: "Linux", cat: "Tools", level: 87, desc: "Server administration & shell" },
+  { name: "Celery", cat: "Tools", Proficiency: "Intermediate", desc: "Async task queues & scheduled jobs" },
+  { name: "GitHub Actions", cat: "Tools", Proficiency: "Advanced", desc: "CI pipelines & automated test gates" },
+  // { name: "Postman", cat: "Tools", level: 84, desc: "API exploration & request testing" },
 ];
 
 const extras = [
@@ -135,7 +150,7 @@ function SkillCard({ skill, index }: { skill: (typeof skills)[0]; index: number 
             </div>
           </div>
 
-          {/* Level bar with cinematic fill */}
+          {/* Proficiency bar with cinematic fill */}
           <div>
             <div
               style={{
@@ -147,7 +162,7 @@ function SkillCard({ skill, index }: { skill: (typeof skills)[0]; index: number 
             >
               <span style={{ fontSize: "10px", color: "#75706a", fontFamily: "var(--font-mono)" }}>Proficiency</span>
               <span style={{ fontSize: "13px", fontWeight: 700, color, fontFamily: "var(--font-mono)" }}>
-                {skill.level}%
+                {skill.Proficiency}
               </span>
             </div>
             <div
@@ -175,7 +190,7 @@ function SkillCard({ skill, index }: { skill: (typeof skills)[0]; index: number 
               />
               <motion.div
                 initial={{ width: 0 }}
-                animate={inView ? { width: `${skill.level}%` } : {}}
+                animate={inView ? { width: `${proficiencyWidth(skill.Proficiency)}%` } : {}}
                 transition={{ duration: 1.2, delay: index * 0.04 + 0.3, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   height: "100%",
