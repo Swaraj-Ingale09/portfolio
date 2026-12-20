@@ -489,7 +489,7 @@ export default function Chatbot() {
                     borderRadius: "10px",
                     padding: "8px",
                     cursor: "pointer",
-                    color: "#8a8580",
+                    color: "#75706a",
                     display: "flex",
                     transition: "background 0.2s, color 0.2s",
                   }}
@@ -499,7 +499,7 @@ export default function Chatbot() {
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = "rgba(0,0,0,0.04)";
-                    e.currentTarget.style.color = "#8a8580";
+                    e.currentTarget.style.color = "#75706a";
                   }}
                 >
                   <RotateCcw size={16} aria-hidden="true" />
@@ -515,7 +515,7 @@ export default function Chatbot() {
                     borderRadius: "10px",
                     padding: "8px",
                     cursor: "pointer",
-                    color: "#8a8580",
+                    color: "#75706a",
                     display: "flex",
                     transition: "background 0.2s, color 0.2s",
                   }}
@@ -525,7 +525,7 @@ export default function Chatbot() {
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = "rgba(0,0,0,0.04)";
-                    e.currentTarget.style.color = "#8a8580";
+                    e.currentTarget.style.color = "#75706a";
                   }}
                 >
                   <X size={16} aria-hidden="true" />

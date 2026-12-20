@@ -358,9 +358,9 @@ function ProjectCard({
           }}
         />
 
-        <div style={{ padding: "36px 40px" }}>
+        <div className="project-card-body" style={{ padding: "36px 40px" }}>
           {/* Header */}
-          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "20px" }}>
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "20px", gap: "16px", flexWrap: "wrap" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
               {/* Project number with cinematic reveal */}
               <div style={{ position: "relative" }}>
@@ -430,7 +430,7 @@ function ProjectCard({
                       padding: "10px",
                       borderRadius: "12px",
                       border: "1px solid rgba(232,224,216,0.5)",
-                      color: "#8a8580",
+                      color: "#75706a",
                       display: "flex",
                       background: "rgba(255,255,255,0.5)",
                       transition: "border-color 0.3s, color 0.3s, background-color 0.3s",
@@ -504,7 +504,7 @@ function ProjectCard({
               {["#e06c60", "#e5b45c", "#7fc27a"].map((c) => (
                 <div key={c} style={{ width: "8px", height: "8px", borderRadius: "50%", background: c, opacity: 0.8 }} />
               ))}
-              <span style={{ marginLeft: "10px", fontSize: "10px", fontFamily: "var(--font-mono)", color: "#8a8580" }}>
+              <span style={{ marginLeft: "10px", fontSize: "10px", fontFamily: "var(--font-mono)", color: "#75706a" }}>
                 {project.title.toLowerCase()}.app
               </span>
             </div>
@@ -555,7 +555,7 @@ function ProjectCard({
                           ? project.color
                           : line.includes("✓") || line.includes("→")
                             ? "#5f8d54"
-                            : "#8a8580",
+                            : "#75706a",
                         whiteSpace: "nowrap",
                       }}
                     >
@@ -607,7 +607,7 @@ function ProjectCard({
                   Highlights
                 </span>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "5px" }}>
+              <div className="project-highlights-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "5px" }}>
                 {project.highlights.slice(0, 4).map((h, hi) => (
                   <motion.div
                     key={h}

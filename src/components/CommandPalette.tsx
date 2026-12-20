@@ -321,7 +321,7 @@ export default function CommandPalette() {
                 borderBottom: "1px solid rgba(224, 216, 208, 0.7)",
               }}
             >
-              <Search size={18} style={{ color: "#a07850", flexShrink: 0 }} aria-hidden="true" />
+              <Search size={18} style={{ color: "#8a6540", flexShrink: 0 }} aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
@@ -445,12 +445,12 @@ export default function CommandPalette() {
                             fontFamily: "var(--font-mono)",
                             textTransform: "uppercase",
                             letterSpacing: "0.08em",
-                            color: "#8a8580",
+                            color: "#75706a",
                           }}
                         >
                           {item.group}
                         </span>
-                        {active && <ArrowRight size={14} style={{ color: "#a07850" }} aria-hidden="true" />}
+                        {active && <ArrowRight size={14} style={{ color: "#8a6540" }} aria-hidden="true" />}
                       </div>
                     </button>
                   );

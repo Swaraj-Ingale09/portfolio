@@ -123,7 +123,7 @@ function FloatingEditor() {
             <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#e8a838" }} />
             <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#5dbe5d" }} />
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#8a8580", fontSize: "11px", fontFamily: "var(--font-mono)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#75706a", fontSize: "11px", fontFamily: "var(--font-mono)" }}>
             <Terminal size={12} aria-hidden="true" />
             <span>swaraj.py</span>
           </div>
@@ -176,7 +176,7 @@ function FloatingEditor() {
             borderTop: "1px solid rgba(232,224,216,0.5)",
             background: "rgba(255,255,255,0.3)",
             fontSize: "10px",
-            color: "#8a8580",
+            color: "#75706a",
             fontFamily: "var(--font-mono)",
           }}
         >
@@ -289,7 +289,7 @@ function ProfilePhoto() {
             <div style={{ fontSize: "14px", fontWeight: 700, color: "#2d2a26", fontFamily: "var(--font-serif)" }}>
               Swaraj Ingale
             </div>
-            <div style={{ fontSize: "11px", color: "#8a8580", fontFamily: "var(--font-mono)" }}>
+            <div style={{ fontSize: "11px", color: "#75706a", fontFamily: "var(--font-mono)" }}>
               Backend Engineer
             </div>
           </div>
@@ -470,12 +470,12 @@ export default function Hero() {
       ref={ref}
       style={{
         position: "relative",
-        minHeight: "100vh",
+        minHeight: "100dvh",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
         overflow: "hidden",
-        padding: "0 clamp(24px, 5vw, 80px)",
+        padding: "clamp(96px, 12vw, 140px) clamp(24px, 5vw, 80px) 72px",
       }}
     >
       {/* Background organic shapes - deep parallax layer */}
@@ -551,7 +551,7 @@ export default function Hero() {
             gridTemplateColumns: "1fr 1fr",
             gap: "60px",
             alignItems: "center",
-            minHeight: "80vh",
+            minHeight: "min(80dvh, 860px)",
             padding: "40px 0",
           }}
         >
@@ -559,9 +559,9 @@ export default function Hero() {
           <div>
             {/* Top label */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 1, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ delay: 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -592,9 +592,9 @@ export default function Hero() {
             {/* Main heading with single semantic H1 ("Swaraj Ingale") for SEO & screen readers */}
             <h1 style={{ margin: "0 0 8px", padding: 0, fontWeight: "inherit" }}>
               <motion.span
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 1, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ delay: 0.15, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                 style={{ display: "block" }}
               >
                 <CinematicTextReveal
@@ -615,9 +615,9 @@ export default function Hero() {
               </motion.span>
               {" "}
               <motion.span
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 1, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ delay: 0.25, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                 style={{ display: "block" }}
               >
                 <CinematicTextReveal
@@ -877,6 +877,7 @@ export default function Hero() {
 
       {/* Scroll indicator with cinematic animation */}
       <motion.div
+        className="hero-scroll-indicator"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 2.5, duration: 1 }}
@@ -899,7 +900,7 @@ export default function Hero() {
             fontSize: "10px",
             fontFamily: "var(--font-mono)",
             textTransform: "uppercase",
-            color: "#8a8580",
+            color: "#75706a",
           }}
         >
           Scroll

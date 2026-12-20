@@ -298,6 +298,9 @@ export default function Navbar() {
               backdropFilter: "blur(32px)",
               borderBottom: "1px solid rgba(224,216,208,0.6)",
               boxShadow: "0 20px 40px rgba(0,0,0,0.06)",
+              maxHeight: "calc(100dvh - 64px)",
+              overflowY: "auto",
+              overscrollBehavior: "contain",
             }}
           >
             <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px 24px", display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -319,7 +322,7 @@ export default function Navbar() {
                     padding: "12px 16px",
                     borderRadius: "12px",
                     textDecoration: "none",
-                    color: active === l.href ? "#a07850" : "#4a4540",
+                    color: active === l.href ? "#8a6540" : "#4a4540",
                     background: active === l.href ? "rgba(184,149,106,0.08)" : "transparent",
                     transition: "color 0.2s, background 0.2s",
                   }}

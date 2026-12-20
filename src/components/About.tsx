@@ -116,7 +116,7 @@ function StatCard({
       <div style={{ fontSize: "11px", fontFamily: "var(--font-mono)", letterSpacing: "0.12em", textTransform: "uppercase", color: "#6a6560", marginBottom: "4px" }}>
         {stat.label}
       </div>
-      <div style={{ fontSize: "10px", color: "#8a8580" }}>
+      <div style={{ fontSize: "10px", color: "#75706a" }}>
         {stat.desc}
       </div>
     </motion.div>
@@ -452,7 +452,7 @@ export default function About() {
             <StaggerReveal stagger={0.1} direction="up" distance={30}>
               <p style={{ fontSize: "16px", lineHeight: 1.9, color: "#4a4540" }}>
                 Currently in my 3rd year with an overall CGPA of{" "}
-                <span style={{ color: "#a07850", fontWeight: 700 }}>9.01</span>. I build
+                <span style={{ color: "#8a6540", fontWeight: 700 }}>9.01</span>. I build
                 production-style backend systems with Python, Django/DRF and FastAPI —
                 flagship platforms across 18 public repositories, with 49/49 automated
                 tests passing on SYNAPSE-ONE.
@@ -511,7 +511,7 @@ export default function About() {
                   </div>
                   <div style={{ flex: 1 }}>
                     <span style={{ fontSize: "13px", color: "#1a1816", fontWeight: 600 }}>{item.text}</span>
-                    <div style={{ fontSize: "11px", color: "#8a8580", marginTop: "2px" }}>{item.detail}</div>
+                    <div style={{ fontSize: "11px", color: "#75706a", marginTop: "2px" }}>{item.detail}</div>
                   </div>
                   <ArrowRight size={12} style={{ color: "#b5aea8", flexShrink: 0 }} aria-hidden="true" />
                 </motion.div>

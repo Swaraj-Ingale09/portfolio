@@ -200,7 +200,9 @@ export default function CinematicTextReveal({
         {displayText.split("").map((char, i) => (
           <motion.span
             key={i}
-            initial={{ opacity: 0, y: 30, rotateX: -90, filter: "blur(4px)" }}
+            /* Keep opacity 1 so the hero/LCP text paints in the SSR HTML.
+               The transform gives the entrance motion without hiding content. */
+            initial={{ opacity: 1, y: 18, rotateX: -35, filter: "blur(0px)" }}
             animate={inView ? { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" } : {}}
             transition={{
               delay: delay + i * stagger,

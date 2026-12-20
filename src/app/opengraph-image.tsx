@@ -39,7 +39,7 @@ export default function OpengraphImage() {
           style={{
             fontSize: 24,
             letterSpacing: 10,
-            color: "#8a8580",
+            color: "#75706a",
             textTransform: "uppercase",
             marginBottom: 28,
           }}
@@ -54,7 +54,7 @@ export default function OpengraphImage() {
         <div
           style={{
             fontSize: 34,
-            color: "#a07850",
+            color: "#8a6540",
             fontWeight: 600,
             marginTop: 18,
           }}

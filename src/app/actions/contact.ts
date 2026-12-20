@@ -94,7 +94,7 @@ function buildEmailHtml(params: {
             </tr>
             <tr>
               <td style="padding:28px 32px 8px;">
-                <p style="margin:0 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#8a8580;">Portfolio contact form</p>
+                <p style="margin:0 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#75706a;">Portfolio contact form</p>
                 <h1 style="margin:0 0 16px;font-size:24px;font-weight:700;color:#1a1816;">${escapeHtml(subject)}</h1>
               </td>
             </tr>
@@ -107,11 +107,11 @@ function buildEmailHtml(params: {
               <td style="padding:20px 32px 8px;">
                 <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #ece5de;">
                   <tr>
-                    <td style="padding:14px 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8a8580;">From</td>
-                    <td align="right" style="padding:14px 0 4px;font-size:14px;color:#1a1816;"><strong>${escapeHtml(name)}</strong> &lt;<a href="mailto:${escapeHtml(email)}" style="color:#a07850;text-decoration:none;">${escapeHtml(email)}</a>&gt;</td>
+                    <td style="padding:14px 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#75706a;">From</td>
+                    <td align="right" style="padding:14px 0 4px;font-size:14px;color:#1a1816;"><strong>${escapeHtml(name)}</strong> &lt;<a href="mailto:${escapeHtml(email)}" style="color:#8a6540;text-decoration:none;">${escapeHtml(email)}</a>&gt;</td>
                   </tr>
                   <tr>
-                    <td style="padding:0 0 14px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8a8580;">Received</td>
+                    <td style="padding:0 0 14px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#75706a;">Received</td>
                     <td align="right" style="padding:0 0 14px;font-size:13px;color:#5a5550;">${new Date().toUTCString()}</td>
                   </tr>
                 </table>
@@ -119,7 +119,7 @@ function buildEmailHtml(params: {
             </tr>
             <tr>
               <td style="padding:16px 32px 28px;">
-                <p style="margin:0;font-size:12px;color:#8a8580;">Sent from the portfolio contact form at <a href="${SITE.url}" style="color:#a07850;text-decoration:none;">${new URL(SITE.url).hostname}</a>. Hit <em>Reply</em> to respond directly to the visitor.</p>
+                <p style="margin:0;font-size:12px;color:#75706a;">Sent from the portfolio contact form at <a href="${SITE.url}" style="color:#8a6540;text-decoration:none;">${new URL(SITE.url).hostname}</a>. Hit <em>Reply</em> to respond directly to the visitor.</p>
               </td>
             </tr>
           </table>

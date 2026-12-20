@@ -175,15 +175,15 @@ export default function GitHubStats() {
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "16px", flexWrap: "wrap", gap: "12px" }}>
               <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-                <span style={{ fontSize: "11px", color: "#8a8580" }}>Less</span>
+                <span style={{ fontSize: "11px", color: "#75706a" }}>Less</span>
                 {COLORS.map((c, i) => (
                   <div key={i} style={{ width: "11px", height: "11px", borderRadius: "2px", background: c, border: "1px solid rgba(184,149,106,0.1)" }} />
                 ))}
-                <span style={{ fontSize: "11px", color: "#8a8580" }}>More</span>
+                <span style={{ fontSize: "11px", color: "#75706a" }}>More</span>
               </div>
-              <span style={{ fontSize: "11px", color: "#8a8580" }}>Busiest day: {BUSIEST_DAY} contributions</span>
+              <span style={{ fontSize: "11px", color: "#75706a" }}>Busiest day: {BUSIEST_DAY} contributions</span>
               <a href="https://github.com/Swaraj-Ingale09" target="_blank" rel="noopener noreferrer" data-hover
-                style={{ fontSize: "12px", color: "#a07850", textDecoration: "none", display: "flex", alignItems: "center", gap: "4px", transition: "color 0.3s", fontWeight: 600 }}>
+                style={{ fontSize: "12px", color: "#8a6540", textDecoration: "none", display: "flex", alignItems: "center", gap: "4px", transition: "color 0.3s", fontWeight: 600 }}>
                 View full profile →
               </a>
             </div>
@@ -206,7 +206,7 @@ export default function GitHubStats() {
                 </div>
                 <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#1a1816", fontFamily: "var(--font-mono)" }}>{s.value}</div>
                 <div style={{ fontSize: "10px", textTransform: "uppercase", letterSpacing: "0.1em", color: "#6a6560", marginTop: "4px", fontFamily: "var(--font-mono)" }}>{s.label}</div>
-                <div style={{ fontSize: "10px", color: "#8a8580", marginTop: "6px" }}>
+                <div style={{ fontSize: "10px", color: "#75706a", marginTop: "6px" }}>
                   {s.trend}
                 </div>
               </motion.div>

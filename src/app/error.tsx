@@ -22,7 +22,7 @@ export default function ErrorBoundary({
     <main
       role="alert"
       style={{
-        minHeight: "100vh",
+        minHeight: "100dvh",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -84,7 +84,7 @@ export default function ErrorBoundary({
           style={{
             fontSize: "11px",
             fontFamily: "var(--font-dm-mono), monospace",
-            color: "#8a8580",
+            color: "#75706a",
             background: "rgba(255,255,255,0.65)",
             border: "1px solid rgba(224,216,208,0.6)",
             borderRadius: "8px",

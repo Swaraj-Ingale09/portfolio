@@ -204,7 +204,7 @@ export default function StandardsExplorer() {
     <main
       id="main-content"
       style={{
-        minHeight: "100vh",
+        minHeight: "100dvh",
         background: "#faf7f2",
         color: "#1a1816",
         padding: "48px clamp(20px, 5vw, 64px) 100px",
@@ -378,7 +378,7 @@ export default function StandardsExplorer() {
         <section aria-label="Filter checklist" style={{ marginBottom: "24px", display: "flex", flexDirection: "column", gap: "14px" }}>
           <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
             <div style={{ position: "relative", flex: "1 1 260px", maxWidth: "420px" }}>
-              <Search size={16} style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "#8a8580" }} aria-hidden="true" />
+              <Search size={16} style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "#75706a" }} aria-hidden="true" />
               <input
                 type="search"
                 value={query}

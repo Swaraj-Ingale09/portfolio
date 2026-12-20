@@ -83,7 +83,7 @@ export default function Footer() {
                 }}
                 data-hover
                 style={{ color: "#5a5550", textDecoration: "none", transition: "color 0.3s", fontWeight: 500 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "#a07850")}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "#8a6540")}
                 onMouseLeave={(e) => (e.currentTarget.style.color = "#5a5550")}
               >
                 {l}
@@ -118,9 +118,9 @@ export default function Footer() {
           <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
             <p style={{ fontSize: "12px", display: "flex", alignItems: "center", gap: "6px", color: "#6a6560", margin: 0 }}>
               Crafted with <Heart size={11} style={{ color: "#c27c7c" }} aria-hidden="true" /> by{" "}
-              <span style={{ color: "#a07850", fontWeight: 600 }}>Swaraj Ingale</span>
+              <span style={{ color: "#8a6540", fontWeight: 600 }}>Swaraj Ingale</span>
             </p>
-            <span style={{ fontSize: "11px", color: "#8a8580", fontFamily: "var(--font-mono)" }}>© 2026</span>
+            <span style={{ fontSize: "11px", color: "#75706a", fontFamily: "var(--font-mono)" }}>© 2026</span>
           </div>
 
           <Magnetic strength={0.3}>

@@ -69,7 +69,7 @@ function FloatingInput({
               top: "50%",
               transform: "translateY(-50%)",
               zIndex: 2,
-              color: focused ? "#b8956a" : "#8a8580",
+              color: focused ? "#b8956a" : "#75706a",
               transition: "color 0.3s",
               display: multiline ? "none" : "flex",
             }}
@@ -148,7 +148,7 @@ function FloatingInput({
             fontFamily: "var(--font-mono)",
             letterSpacing: isFloating ? "0.12em" : "0.02em",
             textTransform: isFloating ? "uppercase" : "none",
-            color: focused ? "#a07850" : error ? "#b85656" : "#6a6560",
+            color: focused ? "#8a6540" : error ? "#b85656" : "#6a6560",
             pointerEvents: "none",
             transition: "top 0.3s cubic-bezier(0.22,1,0.36,1), font-size 0.3s cubic-bezier(0.22,1,0.36,1), letter-spacing 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1)",
             fontWeight: isFloating ? 600 : 400,
@@ -337,7 +337,7 @@ export default function Contact() {
           </p>
         </motion.div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: "64px", alignItems: "start" }}>
+        <div className="contact-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: "64px", alignItems: "start" }}>
           {/* Left - Info */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -391,11 +391,11 @@ export default function Contact() {
                     <item.icon size={20} style={{ color: item.color }} aria-hidden="true" />
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: "10px", fontFamily: "var(--font-mono)", letterSpacing: "0.12em", textTransform: "uppercase", color: "#8a8580", marginBottom: "3px" }}>
+                    <div style={{ fontSize: "10px", fontFamily: "var(--font-mono)", letterSpacing: "0.12em", textTransform: "uppercase", color: "#75706a", marginBottom: "3px" }}>
                       {item.label}
                     </div>
                     <div style={{ fontSize: "14px", color: "#1a1816", fontWeight: 600 }}>{item.value}</div>
-                    <div style={{ fontSize: "11px", color: "#8a8580", marginTop: "2px" }}>{item.desc}</div>
+                    <div style={{ fontSize: "11px", color: "#75706a", marginTop: "2px" }}>{item.desc}</div>
                   </div>
                   <ArrowUpRight size={14} style={{ color: "#b5aea8" }} aria-hidden="true" />
                 </motion.a>
@@ -408,7 +408,7 @@ export default function Contact() {
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.6, duration: 0.6 }}
             >
-              <div style={{ fontSize: "10px", fontFamily: "var(--font-mono)", letterSpacing: "0.15em", textTransform: "uppercase", color: "#8a8580", marginBottom: "14px" }}>
+              <div style={{ fontSize: "10px", fontFamily: "var(--font-mono)", letterSpacing: "0.15em", textTransform: "uppercase", color: "#75706a", marginBottom: "14px" }}>
                 Find me on
               </div>
               <div style={{ display: "flex", gap: "10px" }}>
@@ -482,7 +482,7 @@ export default function Contact() {
                 noValidate
                 id="contact-form"
                 style={{
-                  padding: "40px",
+                  padding: "clamp(20px, 4vw, 40px)",
                   borderRadius: "24px",
                   background: "rgba(255,255,255,0.55)",
                   border: "1px solid rgba(224,216,208,0.5)",
@@ -501,7 +501,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <div style={{ fontSize: "14px", fontWeight: 700, color: "#1a1816" }}>Send a Message</div>
-                    <div style={{ fontSize: "11px", color: "#8a8580", fontFamily: "var(--font-mono)" }}>Name, email &amp; message are required</div>
+                    <div style={{ fontSize: "11px", color: "#75706a", fontFamily: "var(--font-mono)" }}>Name, email &amp; message are required</div>
                   </div>
                 </div>
 
@@ -522,7 +522,7 @@ export default function Contact() {
                       pointerEvents: "none",
                     }}
                   />
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+                  <div className="contact-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                     <FloatingInput
                       label="Name"
                       name="name"
@@ -670,7 +670,7 @@ export default function Contact() {
                     {result.status === "sent" && (
                       <p style={{ fontSize: "12px", color: "#5a6b4e", textAlign: "center", lineHeight: 1.6, fontFamily: "var(--font-mono)" }}>
                         {result.message}{" "}
-                        <a href="mailto:swarajingale33@gmail.com" style={{ color: "#a07850", fontWeight: 600 }}>
+                        <a href="mailto:swarajingale33@gmail.com" style={{ color: "#8a6540", fontWeight: 600 }}>
                           Or email me directly
                         </a>
                       </p>
@@ -678,7 +678,7 @@ export default function Contact() {
                     {result.status === "error" && (
                       <p style={{ fontSize: "12px", color: "#b85656", textAlign: "center", lineHeight: 1.6, fontFamily: "var(--font-mono)" }}>
                         {result.message}{" "}
-                        <a href={fallbackMailto} style={{ color: "#a07850", fontWeight: 600 }}>
+                        <a href={fallbackMailto} style={{ color: "#8a6540", fontWeight: 600 }}>
                           Or email me directly
                         </a>
                       </p>

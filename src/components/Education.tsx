@@ -569,6 +569,7 @@ function SpineProgress({ progress }: { progress: ReturnType<typeof useSpring> })
     <>
       {/* Static track */}
       <div
+        className="timeline-spine"
         style={{
           position: "absolute",
           left: "50%",
@@ -584,6 +585,7 @@ function SpineProgress({ progress }: { progress: ReturnType<typeof useSpring> })
 
       {/* Animated fill */}
       <motion.div
+        className="timeline-spine-fill"
         style={{
           position: "absolute",
           left: "50%",
@@ -600,6 +602,7 @@ function SpineProgress({ progress }: { progress: ReturnType<typeof useSpring> })
 
       {/* Beam head glow */}
       <motion.div
+        className="timeline-spine-glow"
         style={{
           position: "absolute",
           left: "50%",
@@ -651,7 +654,7 @@ export default function Education() {
     <section
       id="education"
       ref={sectionRef}
-      style={{ position: "relative", padding: "140px 0 160px" }}
+      style={{ position: "relative", padding: "140px 0 160px", overflowX: "clip" }}
     >
       <div className="section-num">04</div>
 
@@ -770,7 +773,7 @@ export default function Education() {
                   letterSpacing: "0.35em",
                   textTransform: "uppercase",
                   marginBottom: "16px",
-                  color: "#8a8580",
+                  color: "#75706a",
                 }}
               >
                 My Journey
@@ -835,7 +838,7 @@ export default function Education() {
               >
                 {/* Left card (even items) or spacer */}
                 <div
-                  className="timeline-side"
+                  className={`timeline-side ${i % 2 !== 0 ? "timeline-side-empty" : ""}`}
                   style={{
                     flex: 1,
                     display: "flex",
@@ -858,11 +861,13 @@ export default function Education() {
                 </div>
 
                 {/* Center node */}
-                <TimelineNode item={item} index={i} isInView={inView} />
+                <div className="timeline-node-wrap" style={{ flexShrink: 0 }}>
+                  <TimelineNode item={item} index={i} isInView={inView} />
+                </div>
 
                 {/* Right card (odd items) or spacer */}
                 <div
-                  className="timeline-side"
+                  className={`timeline-side ${i % 2 === 0 ? "timeline-side-empty" : ""}`}
                   style={{
                     flex: 1,
                     display: "flex",

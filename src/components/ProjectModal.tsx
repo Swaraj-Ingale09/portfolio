@@ -245,7 +245,7 @@ function SectionBlock({
             fontFamily: "monospace",
             textTransform: "uppercase",
             letterSpacing: "0.15em",
-            color: "#8a8580",
+            color: "#75706a",
             margin: 0,
           }}
         >
@@ -423,7 +423,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               background: "rgba(232,224,216,0.7)",
               backdropFilter: "blur(20px)",
               border: "1px solid rgba(184,149,106,0.12)",
-              color: "#8a8580",
+              color: "#75706a",
               cursor: "pointer",
               display: "flex",
             }}
@@ -450,13 +450,13 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             ═══════════════════════════════════════════ */}
             <section
               style={{
-                minHeight: "100vh",
+                minHeight: "100dvh",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "center",
                 alignItems: "center",
                 textAlign: "center",
-                padding: "120px 24px 80px",
+                padding: "clamp(96px, 14vw, 120px) 24px 80px",
                 position: "relative",
               }}
             >
@@ -591,17 +591,19 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   marginTop: "24px",
                   position: "relative",
                   zIndex: 1,
+                  flexWrap: "wrap",
+                  justifyContent: "center",
                 }}
               >
                 {project.role && (
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <Server size={14} style={{ color: "#8a8580" }} />
+                    <Server size={14} style={{ color: "#75706a" }} />
                     <span style={{ fontSize: "14px", color: "#6b6560" }}>{project.role}</span>
                   </div>
                 )}
                 {project.duration && (
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <Zap size={14} style={{ color: "#8a8580" }} />
+                    <Zap size={14} style={{ color: "#75706a" }} />
                     <span style={{ fontSize: "14px", color: "#6b6560" }}>{project.duration}</span>
                   </div>
                 )}
@@ -614,7 +616,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                 transition={{ duration: 0.6, delay: 0.8 }}
                 style={{
                   fontSize: "16px",
-                  color: "#8a8580",
+                  color: "#75706a",
                   lineHeight: 1.8,
                   maxWidth: "600px",
                   marginTop: "32px",
@@ -636,6 +638,8 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   marginTop: "40px",
                   position: "relative",
                   zIndex: 1,
+                  flexWrap: "wrap",
+                  justifyContent: "center",
                 }}
               >
                 {project.github && (
@@ -707,7 +711,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   gap: "8px",
                 }}
               >
-                <span style={{ fontSize: "11px", fontFamily: "monospace", color: "#8a8580", letterSpacing: "0.15em", textTransform: "uppercase" }}>
+                <span style={{ fontSize: "11px", fontFamily: "monospace", color: "#75706a", letterSpacing: "0.15em", textTransform: "uppercase" }}>
                   Scroll to explore
                 </span>
                 <motion.div
@@ -774,7 +778,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                           style={{ width: "100%", display: "block", maxHeight: "480px", objectFit: "contain" }}
                         />
                       </div>
-                      <figcaption style={{ fontSize: "12px", color: "#8a8580", marginTop: "10px", fontFamily: "var(--font-mono)" }}>
+                      <figcaption style={{ fontSize: "12px", color: "#75706a", marginTop: "10px", fontFamily: "var(--font-mono)" }}>
                         {v.caption}
                       </figcaption>
                     </motion.figure>
@@ -865,7 +869,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             {project.metrics && project.metrics.length > 0 && (
               <section style={{ padding: "60px 24px 80px", maxWidth: "900px", margin: "0 auto" }}>
                 <SectionBlock icon={BarChart3} title="Key Metrics" color={color}>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
+                  <div className="project-modal-metrics" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
                     {project.metrics.map((m, i) => (
                       <MetricCard key={m.label} metric={m} color={color} index={i} />
                     ))}
@@ -880,7 +884,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             {project.highlights && project.highlights.length > 0 && (
               <section style={{ padding: "40px 24px 80px", maxWidth: "900px", margin: "0 auto" }}>
                 <SectionBlock icon={CheckCircle2} title="Key Highlights" color={color} delay={0.1}>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                  <div className="project-modal-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                     {project.highlights.map((h, i) => (
                       <HighlightItem key={h} text={h} color={color} index={i} />
                     ))}
@@ -895,7 +899,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             {project.architecture && project.architecture.length > 0 && (
               <section style={{ padding: "40px 24px 80px", maxWidth: "900px", margin: "0 auto" }}>
                 <SectionBlock icon={Server} title="Architecture" color={color} delay={0.1}>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                  <div className="project-modal-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                     {project.architecture.map((a, i) => (
                       <ArchItem key={a} text={a} color={color} index={i} />
                     ))}
@@ -983,7 +987,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                 >
                   Interested in this project?
                 </h3>
-                <p style={{ fontSize: "14px", color: "#8a8580", marginBottom: "32px" }}>
+                <p style={{ fontSize: "14px", color: "#75706a", marginBottom: "32px" }}>
                   {project.github && project.live
                     ? "Check out the source code or try the live demo"
                     : project.github
@@ -998,6 +1002,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     display: project.github || project.live ? "flex" : "none",
                     gap: "14px",
                     justifyContent: "center",
+                    flexWrap: "wrap",
                   }}
                 >
                   {project.github && (
@@ -1091,7 +1096,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   style={{
                     position: "relative",
                     width: "min(92vw, 1280px)",
-                    height: "min(76vh, 760px)",
+                    height: "min(76dvh, 760px)",
                     borderRadius: "14px",
                     overflow: "hidden",
                     boxShadow: "0 40px 100px rgba(0,0,0,0.55)",

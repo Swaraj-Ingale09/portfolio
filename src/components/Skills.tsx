@@ -145,7 +145,7 @@ function SkillCard({ skill, index }: { skill: (typeof skills)[0]; index: number 
                 marginBottom: "8px",
               }}
             >
-              <span style={{ fontSize: "10px", color: "#8a8580", fontFamily: "var(--font-mono)" }}>Proficiency</span>
+              <span style={{ fontSize: "10px", color: "#75706a", fontFamily: "var(--font-mono)" }}>Proficiency</span>
               <span style={{ fontSize: "13px", fontWeight: 700, color, fontFamily: "var(--font-mono)" }}>
                 {skill.level}%
               </span>
@@ -238,7 +238,7 @@ function SkillCard({ skill, index }: { skill: (typeof skills)[0]; index: number 
             <Sparkles size={20} style={{ color }} aria-hidden="true" />
           </div>
           <p style={{ fontSize: "13px", color: "#4a4540", lineHeight: 1.6 }}>{skill.desc}</p>
-          <div style={{ marginTop: "10px", fontSize: "10px", color: "#8a8580", fontFamily: "var(--font-mono)" }}>
+          <div style={{ marginTop: "10px", fontSize: "10px", color: "#75706a", fontFamily: "var(--font-mono)" }}>
             Click to flip back
           </div>
         </div>
@@ -401,7 +401,7 @@ export default function Skills() {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.5, duration: 0.7 }}
         >
-          <div style={{ fontSize: "10px", fontFamily: "var(--font-mono)", letterSpacing: "0.2em", textTransform: "uppercase", color: "#8a8580", marginBottom: "16px" }}>
+          <div style={{ fontSize: "10px", fontFamily: "var(--font-mono)", letterSpacing: "0.2em", textTransform: "uppercase", color: "#75706a", marginBottom: "16px" }}>
             Core Concepts
           </div>
           <StaggerReveal stagger={0.1} direction="up" distance={20} blur={4}>
