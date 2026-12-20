@@ -189,6 +189,7 @@ export default function Contact() {
   // All state transitions happen in event handlers (no effects).
   const [result, setResult] = useState<ContactFormState>(INITIAL_CONTACT_STATE);
   const [isPending, setIsPending] = useState(false);
+  const [sendPhase, setSendPhase] = useState<"idle" | "sending" | "flying" | "sent">("idle");
 
   const timersRef = useRef<number[]>([]);
   useEffect(() => {
@@ -220,7 +221,11 @@ export default function Contact() {
       delete next[field];
       return next;
     });
-    if (result.status === "sent") setResult(INITIAL_CONTACT_STATE);
+    if (result.status === "sent") {
+      setResult(INITIAL_CONTACT_STATE);
+      setSendPhase("idle");
+    }
+    if (sendPhase === "sent") setSendPhase("idle");
   };
 
   // Instant client-side validation first; the Server Action re-validates
@@ -236,18 +241,33 @@ export default function Contact() {
       return;
     }
     setIsPending(true);
+    setSendPhase("sending");
     try {
-      const res = await sendContactEmail(formData);
+      // Keep the sending animation visible long enough to feel intentional.
+      const minDelay = new Promise<void>((resolve) => {
+        timersRef.current.push(window.setTimeout(resolve, 1200));
+      });
+      const [res] = await Promise.all([sendContactEmail(formData), minDelay]);
       setResult(res);
       if (res.status === "sent") {
         setForm({ name: "", email: "", subject: "", message: "" });
         setErrors({});
-      } else if (Object.keys(res.errors).length > 0) {
-        setErrors((prev) => ({ ...prev, ...res.errors }));
-        const first = Object.keys(res.errors)[0];
-        document.querySelector<HTMLElement>(`#contact-form [name="${first}"]`)?.focus();
+        setSendPhase("flying");
+        timersRef.current.push(
+          window.setTimeout(() => {
+            setSendPhase("sent");
+          }, 1400)
+        );
+      } else {
+        setSendPhase("idle");
+        if (Object.keys(res.errors).length > 0) {
+          setErrors((prev) => ({ ...prev, ...res.errors }));
+          const first = Object.keys(res.errors)[0];
+          document.querySelector<HTMLElement>(`#contact-form [name="${first}"]`)?.focus();
+        }
       }
     } catch {
+      setSendPhase("idle");
       setResult({
         status: "error",
         message: "Something went wrong — please email swarajingale33@gmail.com directly.",
@@ -485,16 +505,22 @@ export default function Contact() {
                   padding: "clamp(20px, 4vw, 40px)",
                   borderRadius: "24px",
                   background: "rgba(255,255,255,0.55)",
-                  border: "1px solid rgba(224,216,208,0.5)",
+                  border: `1px solid ${sendPhase === "sending" ? "rgba(184,149,106,0.45)" : sendPhase === "sent" ? "rgba(125,140,110,0.35)" : "rgba(224,216,208,0.5)"}`,
                   backdropFilter: "blur(24px) saturate(1.5)",
-                  boxShadow: "0 20px 60px rgba(0,0,0,0.04), 0 8px 24px rgba(184,149,106,0.06)",
+                  boxShadow: sendPhase === "sending"
+                    ? "0 20px 60px rgba(184,149,106,0.12), 0 0 0 4px rgba(184,149,106,0.06)"
+                    : sendPhase === "sent"
+                    ? "0 20px 60px rgba(125,140,110,0.10), 0 8px 24px rgba(0,0,0,0.04)"
+                    : "0 20px 60px rgba(0,0,0,0.04), 0 8px 24px rgba(184,149,106,0.06)",
                   position: "relative",
-                  overflow: "hidden",
+                  overflow: sendPhase === "flying" ? "visible" : "hidden",
+                  transition: "border-color 0.4s ease, box-shadow 0.4s ease",
                 }}
               >
                 <AnimatePresence>
-                  {isPending && (
+                  {sendPhase === "sending" && (
                     <motion.div
+                      key="sending"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
@@ -503,9 +529,9 @@ export default function Contact() {
                         position: "absolute",
                         inset: 0,
                         zIndex: 20,
-                        background: "rgba(250,247,242,0.78)",
-                        backdropFilter: "blur(6px)",
-                        WebkitBackdropFilter: "blur(6px)",
+                        background: "rgba(250,247,242,0.84)",
+                        backdropFilter: "blur(8px)",
+                        WebkitBackdropFilter: "blur(8px)",
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
@@ -515,7 +541,6 @@ export default function Contact() {
                         pointerEvents: "all",
                       }}
                     >
-                      {/* top shimmer bar */}
                       <motion.div
                         aria-hidden="true"
                         style={{
@@ -528,76 +553,110 @@ export default function Contact() {
                           backgroundSize: "200% 100%",
                         }}
                         animate={{ backgroundPosition: ["0% 50%", "200% 50%"] }}
-                        transition={{ duration: 1.4, repeat: Infinity, ease: "linear" }}
+                        transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
                       />
-
-                      {/* floating envelope */}
-                      <div style={{ position: "relative", width: "84px", height: "84px" }}>
+                      <div style={{ position: "relative", width: "96px", height: "96px" }}>
                         <motion.div
                           aria-hidden="true"
-                          style={{
-                            position: "absolute",
-                            inset: 0,
-                            borderRadius: "999px",
-                            background: "radial-gradient(circle, rgba(184,149,106,0.18), rgba(184,149,106,0.02) 70%)",
-                            border: "1px solid rgba(184,149,106,0.18)",
-                          }}
-                          animate={{ scale: [1, 1.12, 1], opacity: [0.7, 1, 0.7] }}
-                          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                          style={{ position: "absolute", inset: 0, borderRadius: "999px", background: "radial-gradient(circle, rgba(184,149,106,0.20), rgba(184,149,106,0.02) 70%)", border: "1px solid rgba(184,149,106,0.18)" }}
+                          animate={{ scale: [1, 1.14, 1], opacity: [0.7, 1, 0.7] }}
+                          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
                         />
                         <motion.div
                           aria-hidden="true"
-                          style={{
-                            position: "absolute",
-                            inset: "18px",
-                            borderRadius: "20px",
-                            background: "linear-gradient(135deg, #fffaf3, #f3eadf)",
-                            border: "1px solid rgba(184,149,106,0.25)",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            boxShadow: "0 10px 30px rgba(184,149,106,0.18)",
-                            color: "#b8956a",
-                          }}
-                          animate={{ y: [0, -6, 0], rotate: [0, -2, 0, 2, 0] }}
-                          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                          style={{ position: "absolute", inset: "20px", borderRadius: "22px", background: "linear-gradient(135deg, #fffaf3, #f3eadf)", border: "1px solid rgba(184,149,106,0.25)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 30px rgba(184,149,106,0.18)", color: "#b8956a" }}
+                          animate={{ y: [0, -7, 0], rotate: [0, -3, 0, 3, 0] }}
+                          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
                         >
-                          <Send size={22} />
+                          <Send size={24} />
                         </motion.div>
                         {[0, 1, 2].map((i) => (
                           <motion.span
                             key={i}
                             aria-hidden="true"
-                            style={{
-                              position: "absolute",
-                              right: "-6px",
-                              top: `${18 + i * 14}px`,
-                              width: "6px",
-                              height: "6px",
-                              borderRadius: "999px",
-                              background: i === 1 ? "#c27c7c" : "#b8956a",
-                            }}
-                            animate={{ x: [0, 18], y: [0, -10 - i * 4], opacity: [0, 0.9, 0], scale: [0.6, 1, 0.4] }}
-                            transition={{ duration: 1.2, repeat: Infinity, ease: "easeOut", delay: i * 0.2 }}
+                            style={{ position: "absolute", right: "-4px", top: `${22 + i * 14}px`, width: "7px", height: "7px", borderRadius: "999px", background: i === 1 ? "#c27c7c" : "#b8956a" }}
+                            animate={{ x: [0, 20], y: [0, -10 - i * 4], opacity: [0, 0.9, 0], scale: [0.6, 1, 0.4] }}
+                            transition={{ duration: 1.1, repeat: Infinity, ease: "easeOut", delay: i * 0.2 }}
                           />
                         ))}
                       </div>
-
                       <div style={{ textAlign: "center", padding: "0 24px" }}>
-                        <p style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: "#1a1816", fontFamily: "var(--font-serif)" }}>
+                        <p style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "#1a1816", fontFamily: "var(--font-serif)" }}>
                           Sending your message
-                          <motion.span
-                            aria-hidden="true"
-                            animate={{ opacity: [0.2, 1, 0.2] }}
-                            transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-                          >
-                            ...
-                          </motion.span>
+                          <motion.span aria-hidden="true" animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}>...</motion.span>
                         </p>
                         <p style={{ margin: "8px 0 0", fontSize: "12px", color: "#6a6560", fontFamily: "var(--font-mono)", lineHeight: 1.7 }}>
-                          A little note is on its way to Swaraj.
+                          Packing it with care and sending it to Swaraj.
                         </p>
                       </div>
+                    </motion.div>
+                  )}
+
+                  {sendPhase === "flying" && (
+                    <motion.div
+                      key="flying"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      style={{ position: "absolute", inset: 0, zIndex: 20, background: "rgba(250,247,242,0.62)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)", borderRadius: "24px", pointerEvents: "all" }}
+                    />
+                  )}
+                  {sendPhase === "flying" && (
+                    <motion.div
+                      key="plane"
+                      aria-hidden="true"
+                      initial={{ x: 40, y: 120, scale: 0.7, opacity: 0 }}
+                      animate={{ x: [40, 140, 280, 420], y: [120, 20, -90, -240], scale: [0.75, 1.1, 1, 0.8], opacity: [0, 1, 1, 0], rotate: [-18, -8, 10, 22] }}
+                      transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ position: "absolute", left: "20%", top: "45%", zIndex: 40, fontSize: "52px", filter: "drop-shadow(0 12px 20px rgba(184,149,106,0.35))", pointerEvents: "none" }}
+                    >
+                      ✈️
+                    </motion.div>
+                  )}
+                  {sendPhase === "flying" && (
+                    <motion.p
+                      key="plane-text"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      style={{ position: "absolute", left: 0, right: 0, bottom: "24%", zIndex: 30, margin: 0, textAlign: "center", fontSize: "14px", fontFamily: "var(--font-mono)", color: "#6a6560", pointerEvents: "none" }}
+                    >
+                      Off it goes... straight to Swaraj
+                    </motion.p>
+                  )}
+
+                  {sendPhase === "sent" && (
+                    <motion.div
+                      key="sent"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.25 }}
+                      style={{ position: "absolute", inset: 0, zIndex: 20, background: "rgba(250,247,242,0.9)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "14px", borderRadius: "24px", padding: "28px", textAlign: "center" }}
+                    >
+                      <motion.div
+                        initial={{ scale: 0.6, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                        style={{ width: "74px", height: "74px", borderRadius: "999px", background: "linear-gradient(135deg, rgba(125,140,110,0.2), rgba(125,140,110,0.08))", border: "1px solid rgba(125,140,110,0.28)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 14px 30px rgba(125,140,110,0.16)" }}
+                      >
+                        <CheckCircle2 size={34} style={{ color: "#5a6b4e" }} aria-hidden="true" />
+                      </motion.div>
+                      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+                        <p style={{ margin: 0, fontSize: "20px", fontWeight: 700, color: "#1a1816", fontFamily: "var(--font-serif)" }}>Message sent!</p>
+                        <p style={{ margin: "10px 0 0", fontSize: "13px", color: "#5a5550", lineHeight: 1.8, maxWidth: "320px" }}>
+                          Thank you for reaching out. A little confirmation note is on its way to you too.
+                        </p>
+                      </motion.div>
+                      <button
+                        type="button"
+                        onClick={() => { setSendPhase("idle"); setResult(INITIAL_CONTACT_STATE); }}
+                        data-hover
+                        style={{ marginTop: "6px", padding: "10px 16px", borderRadius: "12px", border: "1px solid rgba(184,149,106,0.3)", background: "rgba(255,255,255,0.7)", color: "#6a6258", fontSize: "12px", fontFamily: "var(--font-mono)", cursor: "pointer" }}
+                      >
+                        Send another message
+                      </button>
                     </motion.div>
                   )}
                 </AnimatePresence>

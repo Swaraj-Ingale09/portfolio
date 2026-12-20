@@ -73,6 +73,7 @@ function buildEmailHtml(params: {
   message: string;
 }): string {
   const { name, email, subject, message } = params;
+  const safeSubject = subject || "New portfolio message";
   const paragraphs = message
     .split("\n")
     .map((line) =>
@@ -94,8 +95,9 @@ function buildEmailHtml(params: {
             </tr>
             <tr>
               <td style="padding:28px 32px 8px;">
-                <p style="margin:0 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#75706a;">Portfolio contact form</p>
-                <h1 style="margin:0 0 16px;font-size:24px;font-weight:700;color:#1a1816;">${escapeHtml(subject)}</h1>
+                <p style="margin:0 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#75706a;">New portfolio message</p>
+                <h1 style="margin:0 0 6px;font-size:26px;font-weight:700;color:#1a1816;line-height:1.25;">${escapeHtml(name)}</h1>
+                <p style="margin:0 0 16px;font-size:14px;color:#6a6560;">sent you a message from your portfolio contact form.</p>
               </td>
             </tr>
             <tr>
@@ -109,6 +111,10 @@ function buildEmailHtml(params: {
                   <tr>
                     <td style="padding:14px 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#75706a;">From</td>
                     <td align="right" style="padding:14px 0 4px;font-size:14px;color:#1a1816;"><strong>${escapeHtml(name)}</strong> &lt;<a href="mailto:${escapeHtml(email)}" style="color:#8a6540;text-decoration:none;">${escapeHtml(email)}</a>&gt;</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#75706a;">Subject</td>
+                    <td align="right" style="padding:0 0 4px;font-size:14px;color:#1a1816;">${escapeHtml(safeSubject)}</td>
                   </tr>
                   <tr>
                     <td style="padding:0 0 14px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#75706a;">Received</td>
@@ -273,15 +279,15 @@ export async function sendContactEmail(
     const resend = new Resend(apiKey);
     const ownerTo = process.env.CONTACT_TO_EMAIL || DEFAULT_TO;
     const from = process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM;
-    const ownerSubject = subject || `Portfolio enquiry from ${name}`;
+    const ownerSubject = `New portfolio message from ${name}${subject ? ` — ${subject}` : ""}`;
 
     const { error } = await resend.emails.send({
       from,
       to: [ownerTo],
       replyTo: email,
       subject: ownerSubject,
-      text: `${message}\n\n— ${name}\n${email}`,
-      html: buildEmailHtml({ name, email, subject: ownerSubject, message }),
+      text: `New portfolio message from ${name}\nSubject: ${subject || "(none)"}\n\n${message}\n\n— ${name}\n${email}`,
+      html: buildEmailHtml({ name, email, subject: subject || "New portfolio message", message }),
     });
 
     if (error) {
