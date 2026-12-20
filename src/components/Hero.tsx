@@ -124,7 +124,7 @@ function FloatingEditor() {
             <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#5dbe5d" }} />
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#8a8580", fontSize: "11px", fontFamily: "var(--font-mono)" }}>
-            <Terminal size={12} />
+            <Terminal size={12} aria-hidden="true" />
             <span>swaraj.py</span>
           </div>
           <div style={{ width: "50px" }} />
@@ -234,7 +234,7 @@ function ProfilePhoto() {
           src="/profile.png"
           alt="Swaraj Ingale"
           fill
-          priority
+          preload
           sizes="(max-width: 900px) 100vw, 420px"
           quality={85}
           style={{
@@ -545,6 +545,7 @@ export default function Hero() {
       >
         {/* Two-column hero layout */}
         <div
+          className="hero-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
@@ -688,11 +689,11 @@ export default function Hero() {
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#6a6560", fontSize: "13px" }}>
-                <MapPin size={14} />
+                <MapPin size={14} aria-hidden="true" />
                 <span>Nagpur, India</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#6a6560", fontSize: "13px" }}>
-                <Briefcase size={14} />
+                <Briefcase size={14} aria-hidden="true" />
                 <span>Open to Opportunities</span>
               </div>
               <div
@@ -746,7 +747,7 @@ export default function Hero() {
                     letterSpacing: "0.01em",
                   }}
                 >
-                  View Projects <ArrowRight size={16} />
+                  View Projects <ArrowRight size={16} aria-hidden="true" />
                 </a>
               </Magnetic>
               <Magnetic strength={0.2}>
@@ -789,7 +790,7 @@ export default function Hero() {
                     transition: "background 0.3s, border-color 0.3s, color 0.3s",
                   }}
                 >
-                  <Download size={14} /> Resume
+                  <Download size={14} aria-hidden="true" /> Resume
                 </a>
               </Magnetic>
             </motion.div>

@@ -236,7 +236,7 @@ export const ENGINEERING_STANDARDS: StandardItem[] = [
     category: "Performance",
     priority: "P0",
     title: "AVIF / WebP responsive `next/image` pipeline",
-    detail: "Upgraded 1.9–2.25MB raw PNGs in Hero, Projects, and ProjectModal to `next/image` with AVIF/WebP negotiation, responsive `sizes`, and `priority` on the hero portrait.",
+    detail: "Upgraded 1.9–2.25MB raw PNGs in Hero, Projects, and ProjectModal to `next/image` with AVIF/WebP negotiation, responsive `sizes`, and `preload` on the hero portrait.",
     verification: "Inspect `next.config.ts` images config",
     status: "enforced",
   },

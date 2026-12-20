@@ -181,7 +181,7 @@ body { min-height: 100vh; }
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
-  pointer-events: none; transition: all 0.5s cubic-bezier(0.22,1,0.36,1); opacity: 0.5;
+  pointer-events: none; transition: opacity 0.5s cubic-bezier(0.22,1,0.36,1), background 0.5s cubic-bezier(0.22,1,0.36,1); opacity: 0.5;
 }
 
 .gradient-border:hover::before {
@@ -216,6 +216,9 @@ body { min-height: 100vh; }
 @keyframes breathe { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.06);opacity:1} }
 @keyframes gentleDrift { 0%,100%{transform:translate(0,0) rotate(0deg)} 25%{transform:translate(8px,-6px) rotate(0.5deg)} 50%{transform:translate(-4px,10px) rotate(-0.5deg)} 75%{transform:translate(6px,4px) rotate(0.3deg)} }
 @keyframes spin-loader { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes orbFloat1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,-40px)} }
+@keyframes orbFloat2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-35px,30px)} }
+@keyframes orbFloat3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(20px,35px)} }
 
 /* ═══════════════════════════════════════════════════
    CINEMATIC SCROLL ANIMATIONS
@@ -361,7 +364,7 @@ body { min-height: 100vh; }
   position: relative; overflow: hidden;
   background: linear-gradient(135deg, #b8956a, #c27c7c);
   box-shadow: 0 4px 20px rgba(184,149,106,0.2), 0 2px 8px rgba(0,0,0,0.06);
-  transition: all 0.45s cubic-bezier(0.22,1,0.36,1);
+  transition: box-shadow 0.45s cubic-bezier(0.22,1,0.36,1), transform 0.45s cubic-bezier(0.22,1,0.36,1);
 }
 .btn-primary:hover {
   box-shadow: 0 8px 35px rgba(184,149,106,0.3), 0 4px 12px rgba(0,0,0,0.08);
@@ -378,7 +381,7 @@ body { min-height: 100vh; }
 .btn-outline {
   position: relative;
   border: 1px solid rgba(184,149,106,0.2);
-  transition: all 0.45s cubic-bezier(0.22,1,0.36,1);
+  transition: border-color 0.45s cubic-bezier(0.22,1,0.36,1), box-shadow 0.45s cubic-bezier(0.22,1,0.36,1), background 0.45s cubic-bezier(0.22,1,0.36,1), transform 0.45s cubic-bezier(0.22,1,0.36,1);
 }
 .btn-outline:hover {
   border-color: rgba(184,149,106,0.4);
@@ -469,23 +472,12 @@ img, video { max-width: 100%; height: auto; }
    ═══════════════════════════════════════════════════ */
 
 @media (max-width: 900px) {
-  .hero-layout {
-    flex-direction: column !important;
-    gap: 40px !important;
-  }
-  .hero-right {
-    max-width: 100% !important;
-    min-height: auto !important;
-  }
-  .hero-spline {
-    display: none !important;
-  }
-  #home > div > div:first-child {
+  .hero-grid {
     grid-template-columns: 1fr !important;
     gap: 40px !important;
-    padding: 40px 0 !important;
+    min-height: auto !important;
   }
-  #about > div:last-child > div:first-child {
+  .about-grid {
     grid-template-columns: 1fr !important;
     gap: 40px !important;
   }
@@ -493,11 +485,32 @@ img, video { max-width: 100%; height: auto; }
     grid-template-columns: 1fr !important;
     gap: 40px !important;
   }
+  /* Education timeline: alternate side-by-side rows stack into a single column */
+  #education .timeline-row {
+    flex-direction: column !important;
+    gap: 24px !important;
+    align-items: stretch !important;
+  }
+  #education .timeline-side {
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    justify-content: center !important;
+  }
 }
 
 @media (max-width: 768px) {
   #skills > div:last-child > div:last-child {
     grid-template-columns: 1fr 1fr !important;
+  }
+  .about-stats {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-stats {
+    grid-template-columns: 1fr !important;
   }
 }
 
@@ -511,17 +524,7 @@ img, video { max-width: 100%; height: auto; }
 }
 
 /* ═══════════════════════════════════════════════════
-   EDUCATION TIMELINE
+   EDUCATION TIMELINE (mobile stacking rules live in
+   the RESPONSIVE LAYOUT block above — .timeline-row /
+   .timeline-side classes are set in Education.tsx)
    ═══════════════════════════════════════════════════ */
-
-@media (max-width: 900px) {
-  #education [style*="display: flex"][style*="align-items: center"] {
-    flex-direction: column !important;
-    gap: 24px !important;
-  }
-  #education [style*="max-width: 420px"] {
-    max-width: 100% !important;
-    margin: 0 !important;
-    justify-content: center !important;
-  }
-}

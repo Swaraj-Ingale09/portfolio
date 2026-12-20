@@ -113,7 +113,7 @@ function SkillCard({ skill, index }: { skill: (typeof skills)[0]; index: number 
                 display: "flex", alignItems: "center", justifyContent: "center",
                 background: `${color}10`,
               }}>
-                <Sparkles size={12} style={{ color }} />
+                <Sparkles size={12} style={{ color }} aria-hidden="true" />
               </div>
             </div>
             <div
@@ -200,6 +200,7 @@ function SkillCard({ skill, index }: { skill: (typeof skills)[0]; index: number 
 
         {/* Back */}
         <div
+          aria-hidden="true"
           style={{
             position: "absolute",
             inset: 0,
@@ -228,7 +229,7 @@ function SkillCard({ skill, index }: { skill: (typeof skills)[0]; index: number 
               marginBottom: "14px",
             }}
           >
-            <Sparkles size={20} style={{ color }} />
+            <Sparkles size={20} style={{ color }} aria-hidden="true" />
           </div>
           <p style={{ fontSize: "13px", color: "#4a4540", lineHeight: 1.6 }}>{skill.desc}</p>
           <div style={{ marginTop: "10px", fontSize: "10px", color: "#8a8580", fontFamily: "var(--font-mono)" }}>
@@ -346,7 +347,6 @@ export default function Skills() {
                 onClick={() => setCat(c)}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                suppressHydrationWarning
                 style={{
                   padding: "10px 24px",
                   borderRadius: "9999px",

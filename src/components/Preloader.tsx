@@ -86,7 +86,7 @@ export default function Preloader() {
                 color: "#1a1816",
               }}
             >
-              ⌘K
+              {"⌘\u00a0K"}
             </kbd>
             <span>to navigate</span>
           </motion.div>

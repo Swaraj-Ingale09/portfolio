@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Search, ShieldCheck } from "lucide-react";
@@ -19,6 +19,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("#home");
   const [progress, setProgress] = useState(0);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -46,6 +47,40 @@ export default function Navbar() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Initial focus + simple focus trap while the mobile drawer is open.
+  useEffect(() => {
+    if (!open) return;
+    const drawer = drawerRef.current;
+    const first = drawer?.querySelector<HTMLElement>("a, button");
+    const focusTimer = window.setTimeout(() => (first ?? drawer)?.focus({ preventScroll: true }), 50);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const root = drawerRef.current;
+      if (!root) return;
+      const focusables = Array.from(
+        root.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      ).filter((el) => el.getClientRects().length > 0);
+      if (focusables.length === 0) return;
+      const firstEl = focusables[0];
+      const lastEl = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey) {
+        if (active === firstEl || active === root || !root.contains(active)) {
+          e.preventDefault();
+          lastEl.focus();
+        }
+      } else if (active === lastEl || !root.contains(active)) {
+        e.preventDefault();
+        firstEl.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   const scrollToSection = useCallback((href: string) => {
@@ -101,6 +136,7 @@ export default function Navbar() {
           <motion.a
             href="#home"
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               scrollToSection("#home");
             }}
@@ -139,6 +175,7 @@ export default function Navbar() {
                 key={l.href}
                 href={l.href}
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
                   scrollToSection(l.href);
                 }}
@@ -210,7 +247,7 @@ export default function Navbar() {
               }}
             >
               <Search size={13} aria-hidden="true" />
-              <span className="nav-kbd-desktop">⌘K</span>
+              <span className="nav-kbd-desktop">{"⌘\u00a0K"}</span>
             </button>
 
             <button
@@ -244,6 +281,8 @@ export default function Navbar() {
         {open && (
           <motion.div
             id="mobile-nav-drawer"
+            ref={drawerRef}
+            tabIndex={-1}
             role="region"
             aria-label="Mobile navigation"
             initial={{ opacity: 0, y: -20 }}
@@ -270,6 +309,7 @@ export default function Navbar() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 }}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                     e.preventDefault();
                     scrollToSection(l.href);
                   }}

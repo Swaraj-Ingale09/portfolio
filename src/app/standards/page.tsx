@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import StandardsExplorer from "@/components/StandardsExplorer";
 import CommandPalette from "@/components/CommandPalette";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Engineering & Security Standards",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     title: "Engineering & Security Standards | Swaraj Ingale",
     description:
       "Interactive 48-point engineering & security checklist with live browser posture verification.",
-    url: "https://swaraj.dev/standards",
+    url: `${SITE.url}/standards`,
   },
 };
 

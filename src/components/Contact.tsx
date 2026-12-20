@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useId } from "react";
+import { useRef, useState, useId, useEffect } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { Mail, MapPin, Send, Phone, ArrowUpRight, Sparkles, MessageCircle, Clock, CheckCircle2, Copy, Check } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./Icons";
@@ -27,6 +27,7 @@ function FloatingInput({
   autoComplete,
   inputMode,
   maxLength,
+  spellCheck,
   value,
   onChange,
   error,
@@ -42,6 +43,7 @@ function FloatingInput({
   autoComplete?: string;
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   maxLength?: number;
+  spellCheck?: boolean;
   value: string;
   onChange: (v: string) => void;
   error?: string;
@@ -82,7 +84,6 @@ function FloatingInput({
             maxLength={maxLength}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
-            suppressHydrationWarning
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onFocus={onFocus}
@@ -114,8 +115,8 @@ function FloatingInput({
             maxLength={maxLength}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
-            suppressHydrationWarning
             type={type}
+            spellCheck={spellCheck}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onFocus={onFocus}
@@ -189,6 +190,15 @@ export default function Contact() {
   const [result, setResult] = useState<ContactFormState>(INITIAL_CONTACT_STATE);
   const [isPending, setIsPending] = useState(false);
 
+  const timersRef = useRef<number[]>([]);
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.length = 0;
+    };
+  }, []);
+
   const validate = (): Record<string, string> => {
     const errs: Record<string, string> = {};
     if (!form.name.trim()) errs.name = "Name is required";
@@ -218,9 +228,11 @@ export default function Contact() {
   const handleAction = async (formData: FormData) => {
     const errs = validate();
     if (Object.keys(errs).length > 0) {
-      window.setTimeout(() => {
-        document.querySelector<HTMLElement>('#contact-form [aria-invalid="true"]')?.focus();
-      }, 0);
+      timersRef.current.push(
+        window.setTimeout(() => {
+          document.querySelector<HTMLElement>('#contact-form [aria-invalid="true"]')?.focus();
+        }, 0)
+      );
       return;
     }
     setIsPending(true);
@@ -261,10 +273,10 @@ export default function Contact() {
       await navigator.clipboard.writeText("swarajingale33@gmail.com");
       setCopiedEmail(true);
       setCopyError(false);
-      window.setTimeout(() => setCopiedEmail(false), 2200);
+      timersRef.current.push(window.setTimeout(() => setCopiedEmail(false), 2200));
     } catch {
       setCopyError(true);
-      window.setTimeout(() => setCopyError(false), 4000);
+      timersRef.current.push(window.setTimeout(() => setCopyError(false), 4000));
     }
   };
 
@@ -277,7 +289,7 @@ export default function Contact() {
         overflow: "hidden",
       }}
     >
-      <div className="section-num">05</div>
+      <div className="section-num">06</div>
 
       {/* Background ambient */}
       <div style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden" }}>
@@ -376,7 +388,7 @@ export default function Contact() {
                       flexShrink: 0,
                     }}
                   >
-                    <item.icon size={20} style={{ color: item.color }} />
+                    <item.icon size={20} style={{ color: item.color }} aria-hidden="true" />
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: "10px", fontFamily: "var(--font-mono)", letterSpacing: "0.12em", textTransform: "uppercase", color: "#8a8580", marginBottom: "3px" }}>
@@ -385,7 +397,7 @@ export default function Contact() {
                     <div style={{ fontSize: "14px", color: "#1a1816", fontWeight: 600 }}>{item.value}</div>
                     <div style={{ fontSize: "11px", color: "#8a8580", marginTop: "2px" }}>{item.desc}</div>
                   </div>
-                  <ArrowUpRight size={14} style={{ color: "#b5aea8" }} />
+                  <ArrowUpRight size={14} style={{ color: "#b5aea8" }} aria-hidden="true" />
                 </motion.a>
               ))}
             </div>
@@ -427,7 +439,9 @@ export default function Contact() {
                         transition: "background 0.3s, border-color 0.3s, color 0.3s",
                       }}
                     >
-                      <I size={18} />
+                      <span aria-hidden="true">
+                        <I size={18} />
+                      </span>
                     </motion.a>
                   </Magnetic>
                 ))}
@@ -449,7 +463,7 @@ export default function Contact() {
                 border: "1px solid rgba(125,140,110,0.12)",
               }}
             >
-              <Clock size={14} style={{ color: "#7d8c6e" }} />
+              <Clock size={14} style={{ color: "#7d8c6e" }} aria-hidden="true" />
               <span style={{ fontSize: "12px", color: "#5a6b4e", fontFamily: "var(--font-mono)" }}>
                 Usually responds within 24 hours
               </span>
@@ -483,7 +497,7 @@ export default function Contact() {
                     display: "flex", alignItems: "center", justifyContent: "center",
                     background: "linear-gradient(135deg, rgba(184,149,106,0.1), rgba(194,124,124,0.08))",
                   }}>
-                    <MessageCircle size={16} style={{ color: "#b8956a" }} />
+                    <MessageCircle size={16} style={{ color: "#b8956a" }} aria-hidden="true" />
                   </div>
                   <div>
                     <div style={{ fontSize: "14px", fontWeight: 700, color: "#1a1816" }}>Send a Message</div>
@@ -528,6 +542,7 @@ export default function Contact() {
                       type="email"
                       autoComplete="email"
                       inputMode="email"
+                      spellCheck={false}
                       maxLength={MAX_FIELD_LENGTHS.email}
                       value={form.email}
                       onChange={(v) => updateField("email", v)}
@@ -541,6 +556,7 @@ export default function Contact() {
                   <FloatingInput
                     label="Subject"
                     name="subject"
+                    autoComplete="off"
                     maxLength={MAX_FIELD_LENGTHS.subject}
                     value={form.subject}
                     onChange={(v) => updateField("subject", v)}
@@ -569,7 +585,6 @@ export default function Contact() {
                       whileTap={{ scale: 0.98 }}
                       disabled={isPending}
                       className="btn-primary"
-                      suppressHydrationWarning
                       style={{
                         padding: "18px 32px",
                         borderRadius: "16px",

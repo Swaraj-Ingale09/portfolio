@@ -31,14 +31,34 @@ interface PaletteAction {
   run: () => void;
 }
 
+/** Timers scheduled by palette actions — cleared on unmount so late callbacks never fire. */
+const pendingTimers = new Set<number>();
+
+function scheduleTimer(fn: () => void, delay: number) {
+  const id = window.setTimeout(() => {
+    pendingTimers.delete(id);
+    fn();
+  }, delay);
+  pendingTimers.add(id);
+}
+
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copiedNotice, setCopiedNotice] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
+
+  // Drop any action-scheduled timers when the palette unmounts.
+  useEffect(() => {
+    return () => {
+      pendingTimers.forEach((id) => window.clearTimeout(id));
+      pendingTimers.clear();
+    };
+  }, []);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -68,11 +88,11 @@ export default function CommandPalette() {
       const dispatch = () => window.dispatchEvent(new CustomEvent("open-project", { detail: title }));
       if (pathname !== "/") {
         router.push("/#projects");
-        window.setTimeout(dispatch, 450);
+        scheduleTimer(dispatch, 450);
         return;
       }
       jumpToSection("projects");
-      window.setTimeout(dispatch, 300);
+      scheduleTimer(dispatch, 300);
     },
     [close, jumpToSection, pathname, router]
   );
@@ -111,7 +131,7 @@ export default function CommandPalette() {
           try {
             await navigator.clipboard.writeText("swarajingale33@gmail.com");
             setCopiedNotice(true);
-            window.setTimeout(() => {
+            scheduleTimer(() => {
               setCopiedNotice(false);
               close();
             }, 900);
@@ -216,9 +236,34 @@ export default function CommandPalette() {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const t = window.setTimeout(() => inputRef.current?.focus(), 30);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const focusables = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea, select, iframe, [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey) {
+        if (active === first || active === root || !root.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !root.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
       prevFocus?.focus();
     };
   }, [open]);
@@ -230,6 +275,7 @@ export default function CommandPalette() {
           role="dialog"
           aria-modal="true"
           aria-label="Command palette"
+          ref={dialogRef}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -285,6 +331,13 @@ export default function CommandPalette() {
                 }}
                 placeholder="Jump to section, open project, or inspect standards…"
                 aria-label="Search commands"
+                onFocus={(e) => {
+                  e.currentTarget.style.boxShadow = "0 0 0 2px rgba(184,149,106,0.35)";
+                  e.currentTarget.style.borderRadius = "8px";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.boxShadow = "none";
+                }}
                 style={{
                   flex: 1,
                   background: "transparent",

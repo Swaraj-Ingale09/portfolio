@@ -1,26 +1,18 @@
 "use client";
 
 import { useRef, ReactNode } from "react";
-import { motion, useScroll, useTransform, useSpring, type UseScrollOptions } from "framer-motion";
-
-type ScrollOffset = NonNullable<UseScrollOptions["offset"]>;
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 
 export default function ParallaxSection({
   children,
   className = "",
   style = {},
-  offset = ["start end", "end start"],
 }: {
   children: ReactNode;
   className?: string;
   style?: React.CSSProperties;
-  offset?: ScrollOffset;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useScroll({
-    target: ref,
-    offset,
-  });
 
   return (
     <div ref={ref} className={className} style={{ position: "relative", ...style }}>

@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef, useMemo } from "react";
+import { motion } from "framer-motion";
+import { useMemo } from "react";
 import { GitCommit, GitPullRequest, FolderGit2, CalendarDays } from "lucide-react";
 import ScrollReveal from "./ScrollReveal";
 import { GithubIcon } from "./Icons";
@@ -9,15 +9,25 @@ import { GithubIcon } from "./Icons";
 /**
  * Real GitHub contribution data for github.com/Swaraj-Ingale09
  * Fetched 2026-12-18. One integer per day, starting Sunday 2025-12-14.
- * 370 cells; day-major (Sunday-first columns via week index).
- * Total = 58 contributions across 30 active days, max 6 on a single day.
+ * 370 valid cells; day-major (Sunday-first columns via week index).
+ *
+ * The headline stats below are DERIVED from this string so the summary
+ * numbers can never disagree with the grid. To refresh, replace COUNTS_RAW
+ * and VALID_CELLS only — everything else updates itself.
  */
 const COUNTS_RAW =
   "0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,2,0,0,0,4,2,0,1,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,4,0,1,0,1,0,0,2,1,1,1,0,0,1,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1,1,4,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,1";
 
 const GRID_START_UTC = Date.UTC(2025, 11, 14); // Sunday, 2025-12-14
 const CELLS = 371; // 53 weeks x 7 days
-const VALID_CELLS = 370; // last cell sits at 2026-12-18 (today)
+const VALID_CELLS = 370; // last valid cell sits at 2026-12-18 (fetch date)
+
+// Derived once from COUNTS_RAW (pure/deterministic — identical on server and
+// client, so no hydration mismatch).
+const COUNTS = COUNTS_RAW.split(",").map(Number);
+const TOTAL_CONTRIBUTIONS = COUNTS.reduce((sum, n) => sum + n, 0);
+const ACTIVE_DAYS = COUNTS.reduce((sum, n) => sum + (n > 0 ? 1 : 0), 0);
+const BUSIEST_DAY = COUNTS.reduce((max, n) => Math.max(max, n), 0);
 
 const COLORS = [
   "rgba(184,149,106,0.06)",
@@ -65,7 +75,15 @@ function ContributionGrid() {
 
   return (
     <div style={{ overflowX: "auto", paddingBottom: "8px" }}>
-      <div style={{ display: "flex", gap: "3px", minWidth: "fit-content" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: "3px",
+          minWidth: "fit-content",
+          contentVisibility: "auto",
+          containIntrinsicSize: "800px 120px",
+        }}
+      >
         {weeks.map((week, w) => (
           <div key={w} style={{ display: "flex", flexDirection: "column", gap: "3px" }}>
             {week.map((cell, d) => {
@@ -76,7 +94,7 @@ function ContributionGrid() {
                   key={`${w}-${d}`}
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: (w * 7 + d) * 0.001, duration: 0.2 }}
+                  transition={{ delay: Math.min((w * 7 + d) * 0.001, 0.5), duration: 0.2 }}
                   whileHover={{ scale: 1.4, transition: { duration: 0.15 } }}
                   title={
                     cell.count > 0
@@ -103,19 +121,20 @@ function ContributionGrid() {
 }
 
 const stats = [
-  { icon: GitCommit, label: "Contributions", value: "58", color: "#b8956a", trend: "Last 12 months" },
-  { icon: CalendarDays, label: "Active Days", value: "30", color: "#7d8c6e", trend: "Days with commits" },
+  { icon: GitCommit, label: "Contributions", value: String(TOTAL_CONTRIBUTIONS), color: "#b8956a", trend: "Last 12 months" },
+  { icon: CalendarDays, label: "Active Days", value: String(ACTIVE_DAYS), color: "#7d8c6e", trend: "Days with commits" },
   { icon: FolderGit2, label: "Repositories", value: "18", color: "#c27c7c", trend: "All public" },
   { icon: GitPullRequest, label: "Pull Requests", value: "2", color: "#b8956a", trend: "Opened to date" },
 ];
 
 export default function GitHubStats() {
-  const ref = useRef<HTMLDivElement>(null);
-  useInView(ref, { once: true, margin: "-60px" });
+  const rangeLabel = useMemo(() => {
+    return `${TOTAL_CONTRIBUTIONS} contributions · ${dateAt(0)} – ${dateAt(VALID_CELLS - 1)}`;
+  }, []);
 
   return (
     <section style={{ position: "relative", padding: "80px 0" }}>
-      <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 24px" }} ref={ref}>
+      <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 24px" }}>
         <ScrollReveal>
           <div style={{ textAlign: "center", marginBottom: "48px" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", marginBottom: "20px" }}>
@@ -146,7 +165,7 @@ export default function GitHubStats() {
               <div>
                 <span style={{ fontSize: "14px", fontWeight: 600, color: "#1a1816" }}>Swaraj-Ingale09</span>
                 <span style={{ fontSize: "12px", color: "#6a6560", marginLeft: "8px" }}>
-                  58 contributions · Dec 14, 2025 – Dec 18, 2026
+                  {rangeLabel}
                 </span>
               </div>
             </div>
@@ -161,7 +180,7 @@ export default function GitHubStats() {
                 ))}
                 <span style={{ fontSize: "11px", color: "#8a8580" }}>More</span>
               </div>
-              <span style={{ fontSize: "11px", color: "#8a8580" }}>Busiest day: 6 contributions</span>
+              <span style={{ fontSize: "11px", color: "#8a8580" }}>Busiest day: {BUSIEST_DAY} contributions</span>
               <a href="https://github.com/Swaraj-Ingale09" target="_blank" rel="noopener noreferrer" data-hover
                 style={{ fontSize: "12px", color: "#a07850", textDecoration: "none", display: "flex", alignItems: "center", gap: "4px", transition: "color 0.3s", fontWeight: 600 }}>
                 View full profile →

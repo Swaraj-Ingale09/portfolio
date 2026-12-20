@@ -31,11 +31,13 @@ const nextConfig: NextConfig = {
         headers: baseSecurityHeaders,
       },
       {
+        // Project media are human-named (non-hashed) files — a long `immutable`
+        // TTL would pin stale screenshots for a year. Cache for a day instead.
         source: "/projects/:path*",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            value: "public, max-age=86400, must-revalidate",
           },
         ],
       },

@@ -223,7 +223,7 @@ function TimelineNode({
           animate={{ rotate: [0, 5, -5, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         >
-          <item.icon size={26} style={{ color: item.color }} />
+          <item.icon size={26} style={{ color: item.color }} aria-hidden="true" />
         </motion.div>
 
         {/* Inner glow dot */}
@@ -413,7 +413,7 @@ function TimelineCard({
                 />
               )}
               {item.status === "Completed" && (
-                <Sparkles size={10} style={{ color: "#34d399" }} />
+                <Sparkles size={10} style={{ color: "#34d399" }} aria-hidden="true" />
               )}
               {item.status}
             </motion.div>
@@ -621,7 +621,7 @@ export default function Education() {
       ref={sectionRef}
       style={{ position: "relative", padding: "140px 0 160px" }}
     >
-      <div className="section-num">03</div>
+      <div className="section-num">04</div>
 
       {/* Background ambient effects */}
       <div
@@ -793,6 +793,7 @@ export default function Education() {
             {timeline.map((item, i) => (
               <div
                 key={item.title}
+                className="timeline-row"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -802,6 +803,7 @@ export default function Education() {
               >
                 {/* Left card (even items) or spacer */}
                 <div
+                  className="timeline-side"
                   style={{
                     flex: 1,
                     display: "flex",
@@ -828,6 +830,7 @@ export default function Education() {
 
                 {/* Right card (odd items) or spacer */}
                 <div
+                  className="timeline-side"
                   style={{
                     flex: 1,
                     display: "flex",
@@ -898,22 +901,12 @@ export default function Education() {
                 letterSpacing: "0.05em",
               }}
             >
-              The journey continues...
+              The journey continues…
             </span>
-            <ChevronRight size={14} style={{ color: "#6a6560" }} />
+            <ChevronRight size={14} aria-hidden="true" style={{ color: "#6a6560" }} />
           </div>
         </motion.div>
       </div>
-
-      {/* Responsive styles */}
-      <style>{`
-        @media (max-width: 900px) {
-          #education .timeline-row {
-            flex-direction: column !important;
-            gap: 24px !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

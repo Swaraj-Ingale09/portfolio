@@ -3,11 +3,12 @@
 import { headers } from "next/headers";
 import { Resend } from "resend";
 import {
-  isValidEmail,
   sanitizeMultiLine,
   sanitizeSingleLine,
   MAX_FIELD_LENGTHS,
 } from "@/lib/sanitize";
+import { contactSchema } from "@/lib/contact-schema";
+import { SITE } from "@/lib/site";
 
 /**
  * Contact form Server Action — delivers messages to the owner's inbox via Resend.
@@ -118,7 +119,7 @@ function buildEmailHtml(params: {
             </tr>
             <tr>
               <td style="padding:16px 32px 28px;">
-                <p style="margin:0;font-size:12px;color:#8a8580;">Sent from the portfolio contact form at <a href="https://swaraj.dev" style="color:#a07850;text-decoration:none;">swaraj.dev</a>. Hit <em>Reply</em> to respond directly to the visitor.</p>
+                <p style="margin:0;font-size:12px;color:#8a8580;">Sent from the portfolio contact form at <a href="${SITE.url}" style="color:#a07850;text-decoration:none;">${new URL(SITE.url).hostname}</a>. Hit <em>Reply</em> to respond directly to the visitor.</p>
               </td>
             </tr>
           </table>
@@ -158,36 +159,45 @@ export async function sendContactEmail(
     };
   }
 
-  // Server-side validation (never trust the client).
-  const name = sanitizeSingleLine(
-    String(formData.get("name") ?? ""),
-    MAX_FIELD_LENGTHS.name
-  );
-  const rawEmail = String(formData.get("email") ?? "").trim();
-  const email = rawEmail.slice(0, MAX_FIELD_LENGTHS.email);
-  const subject = sanitizeSingleLine(
-    String(formData.get("subject") ?? ""),
-    MAX_FIELD_LENGTHS.subject
-  );
-  const message = sanitizeMultiLine(
-    String(formData.get("message") ?? ""),
-    MAX_FIELD_LENGTHS.message
-  );
+  // Authoritative server-side validation with Zod (never trust the client).
+  const parsed = contactSchema.safeParse({
+    name: String(formData.get("name") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    subject: String(formData.get("subject") ?? ""),
+    message: String(formData.get("message") ?? ""),
+  });
 
-  const errors: ContactFieldErrors = {};
-  if (!name) errors.name = "Name is required";
-  if (!rawEmail) errors.email = "Email is required";
-  else if (!isValidEmail(email))
-    errors.email = "Please enter a valid email address";
-  if (!message) errors.message = "Message is required";
-
-  if (Object.keys(errors).length > 0) {
+  if (!parsed.success) {
+    const errors: ContactFieldErrors = {};
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0];
+      if (field === "name" || field === "email" || field === "subject" || field === "message") {
+        // First issue per field wins (most specific).
+        errors[field] ??= issue.message;
+      }
+    }
     return {
       status: "error",
       message: "Please fix the highlighted fields and try again.",
       errors,
     };
   }
+
+  // Sanitize after validation: strip control chars / bound lengths before the
+  // values are placed into the email subject or HTML body.
+  const name = sanitizeSingleLine(
+    parsed.data.name,
+    MAX_FIELD_LENGTHS.name
+  );
+  const email = parsed.data.email;
+  const subject = sanitizeSingleLine(
+    parsed.data.subject,
+    MAX_FIELD_LENGTHS.subject
+  );
+  const message = sanitizeMultiLine(
+    parsed.data.message,
+    MAX_FIELD_LENGTHS.message
+  );
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {

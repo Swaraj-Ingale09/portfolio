@@ -2,10 +2,10 @@
 
 export default function GlobalError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <html lang="en">
@@ -36,7 +36,7 @@ export default function GlobalError({
         )}
         <button
           type="button"
-          onClick={() => reset()}
+          onClick={() => retry()}
           style={{
             marginTop: "8px",
             padding: "12px 28px",

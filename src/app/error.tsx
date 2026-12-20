@@ -6,10 +6,10 @@ import { RotateCcw, Home, ShieldAlert } from "lucide-react";
 
 export default function ErrorBoundary({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     // Log reference digest only in development; avoid exposing stack internals to visitors.
@@ -99,7 +99,7 @@ export default function ErrorBoundary({
       <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center", marginTop: "8px" }}>
         <button
           type="button"
-          onClick={() => reset()}
+          onClick={() => retry()}
           style={{
             padding: "13px 26px",
             borderRadius: "14px",

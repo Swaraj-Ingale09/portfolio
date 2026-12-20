@@ -268,6 +268,23 @@ function ProjectCard({
           transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
         }}
         onClick={() => onSelect(project)}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect(project);
+          }
+        }}
+        onFocus={(e) => {
+          e.currentTarget.style.outline = "2px solid rgba(184,149,106,0.55)";
+          e.currentTarget.style.outlineOffset = "2px";
+        }}
+        onBlur={(e) => {
+          e.currentTarget.style.outline = "none";
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${project.title} case study`}
         data-hover
       >
         {/* Top accent line with cinematic sweep */}
@@ -383,7 +400,7 @@ function ProjectCard({
                     }}
                     aria-label="View live demo"
                   >
-                    <ExternalLink size={16} />
+                    <ExternalLink size={16} aria-hidden="true" />
                   </motion.a>
                 </Magnetic>
               )}
@@ -445,7 +462,7 @@ function ProjectCard({
                     alt={`${project.title} — ${cover.caption}`}
                     fill
                     sizes="(max-width: 768px) 100vw, 1020px"
-                    quality={80}
+                    quality={85}
                     style={{
                       objectFit: "cover",
                       objectPosition: "top center",
@@ -629,7 +646,7 @@ export default function Projects() {
 
   return (
     <section id="projects" style={{ position: "relative", padding: "clamp(80px, 12vw, 160px) clamp(24px, 5vw, 80px)" }}>
-      <div className="section-num">04</div>
+      <div className="section-num">05</div>
 
       <div style={{ maxWidth: "1100px", margin: "0 auto", position: "relative", zIndex: 10 }} ref={ref}>
         {/* Section header with cinematic text reveal */}

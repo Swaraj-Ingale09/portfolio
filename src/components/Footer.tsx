@@ -30,6 +30,7 @@ export default function Footer() {
             <motion.a
               href="#home"
               onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
                 scrollToSection("#home");
               }}
@@ -76,6 +77,7 @@ export default function Footer() {
                 key={l}
                 href={`#${l.toLowerCase()}`}
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
                   scrollToSection(`#${l.toLowerCase()}`);
                 }}

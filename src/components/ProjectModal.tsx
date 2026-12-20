@@ -266,6 +266,7 @@ function SectionBlock({
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const [zoomState, setZoomState] = useState<{ projectTitle: string; index: number } | null>(null);
   const zoom = project && zoomState?.projectTitle === project.title ? zoomState.index : null;
@@ -297,6 +298,43 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
     return () => window.removeEventListener("keydown", handleEsc);
   }, [project, onClose, zoom]);
 
+  // Move focus into the dialog when it opens.
+  useEffect(() => {
+    if (!project) return;
+    const t = window.setTimeout(() => dialogRef.current?.focus({ preventScroll: true }), 60);
+    return () => window.clearTimeout(t);
+  }, [project]);
+
+  // Simple focus trap: Tab / Shift+Tab cycle within the dialog while open.
+  useEffect(() => {
+    if (!project) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const focusables = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea, select, iframe, video[controls], [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey) {
+        if (active === first || active === root || !root.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !root.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [project]);
+
   const color = project?.color || "#b8956a";
   const images = project?.media?.filter((m) => m.type === "image") ?? [];
   const videos = project?.media?.filter((m) => m.type === "video") ?? [];
@@ -315,10 +353,13 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             zIndex: 10050,
             background: "#faf7f2",
             overscrollBehavior: "contain",
+            outline: "none",
           }}
           role="dialog"
           aria-modal="true"
           aria-label={`${project.title} — project details`}
+          ref={dialogRef}
+          tabIndex={-1}
         >
           <ScrollProgress color={color} containerRef={containerRef} />
           <AmbientEffects color={color} />
@@ -359,7 +400,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             }}
             aria-label="Go back"
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft size={16} aria-hidden="true" />
             <span>Back</span>
           </motion.button>
 
@@ -388,16 +429,17 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             }}
             aria-label="Close"
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </motion.button>
 
           {/* Scrollable content */}
+          <style>{`.project-modal-scroll { height: 100vh; height: 100dvh; }`}</style>
           <div
             ref={containerRef}
+            className="project-modal-scroll"
             style={{
               position: "relative",
               zIndex: 1,
-              height: "100vh",
               overflowY: "auto",
               overflowX: "hidden",
               scrollBehavior: "smooth",
@@ -644,7 +686,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                       gap: "10px",
                     }}
                   >
-                    <ExternalLink size={16} /> Live Demo
+                    <ExternalLink size={16} aria-hidden="true" /> Live Demo
                   </motion.a>
                 )}
               </motion.div>
@@ -794,7 +836,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                                 pointerEvents: "none",
                               }}
                             >
-                              <ZoomIn size={14} />
+                              <ZoomIn size={14} aria-hidden="true" />
                             </div>
                           </div>
                           <span
@@ -1006,7 +1048,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                         gap: "10px",
                       }}
                     >
-                      <ExternalLink size={16} /> Live Demo
+                      <ExternalLink size={16} aria-hidden="true" /> Live Demo
                     </motion.a>
                   )}
                 </div>
@@ -1099,7 +1141,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     display: "flex",
                   }}
                 >
-                  <X size={18} />
+                  <X size={18} aria-hidden="true" />
                 </motion.button>
                 <span
                   style={{

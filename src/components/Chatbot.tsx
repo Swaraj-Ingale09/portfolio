@@ -48,7 +48,7 @@ const botReplies: Record<string, string[]> = {
     "You can reach me through:\n\n**Email:** swarajingale33@gmail.com\n**LinkedIn:** linkedin.com/in/swaraj-ingale\n**GitHub:** github.com/Swaraj-Ingale09\n\nOr use the contact form on this page!",
   ],
   hello: [
-    "Hey there! Welcome to the portfolio. Swaraj is a full-stack developer who builds robust systems — ask me about his skills, projects, or experience.",
+    "Hey there! Welcome to the portfolio. Swaraj is a backend developer who builds robust systems — ask me about his skills, projects, or experience.",
   ],
   thanks: [
     "You're welcome! Feel free to ask anything else. I'm here to help!",
@@ -216,7 +216,7 @@ function MessageBubble({
               }}
               aria-label="Copy message"
             >
-              {msg.copied ? <Check size={12} /> : <Copy size={12} />}
+              {msg.copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
             </motion.button>
           )}
         </div>
@@ -279,6 +279,15 @@ export default function Chatbot() {
     if (!isOpen) return;
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 300);
     return () => window.clearTimeout(focusTimer);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [isOpen]);
 
   const handleSend = useCallback(
@@ -365,6 +374,10 @@ export default function Chatbot() {
         {isOpen && (
           <motion.div
             className="chatbot-panel"
+            id="chatbot-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chat assistant"
             initial={{ opacity: 0, scale: 0.85, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, y: 30 }}
@@ -489,7 +502,7 @@ export default function Chatbot() {
                     e.currentTarget.style.color = "#8a8580";
                   }}
                 >
-                  <RotateCcw size={16} />
+                  <RotateCcw size={16} aria-hidden="true" />
                 </motion.button>
                 <motion.button
                   whileHover={{ scale: 1.1 }}
@@ -515,7 +528,7 @@ export default function Chatbot() {
                     e.currentTarget.style.color = "#8a8580";
                   }}
                 >
-                  <X size={16} />
+                  <X size={16} aria-hidden="true" />
                 </motion.button>
               </div>
             </div>
@@ -539,6 +552,7 @@ export default function Chatbot() {
               `}</style>
               <div
                 className="chat-scrollbar"
+                aria-live="polite"
                 style={{
                   flex: 1,
                   overflowY: "auto",
@@ -678,7 +692,8 @@ export default function Chatbot() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask me anything..."
+                  aria-label="Message"
+                  placeholder="Ask me anything…"
                   style={{
                     flex: 1,
                     padding: "10px 0",
@@ -715,7 +730,7 @@ export default function Chatbot() {
                       : "none",
                   }}
                 >
-                  <Send size={16} />
+                  <Send size={16} aria-hidden="true" />
                 </motion.button>
               </div>
             </div>
@@ -737,6 +752,8 @@ export default function Chatbot() {
         whileTap={{ scale: 0.9 }}
         onClick={() => setIsOpen(!isOpen)}
         aria-label={isOpen ? "Close chat" : "Open chat"}
+        aria-expanded={isOpen}
+        aria-controls="chatbot-panel"
         style={{
           width: "62px",
           height: "62px",
@@ -779,7 +796,7 @@ export default function Chatbot() {
               exit={{ rotate: 90, opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <X size={24} />
+              <X size={24} aria-hidden="true" />
             </motion.div>
           ) : (
             <motion.div
@@ -789,7 +806,7 @@ export default function Chatbot() {
               exit={{ rotate: -90, opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <MessageCircle size={24} />
+              <MessageCircle size={24} aria-hidden="true" />
             </motion.div>
           )}
         </AnimatePresence>

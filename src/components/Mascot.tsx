@@ -384,7 +384,7 @@ function ThoughtBubble({ pose }: { pose: Pose }) {
       <circle cx="62" cy="16" r="10" fill="rgba(184,149,106,0.15)" stroke="rgba(184,149,106,0.3)" strokeWidth="1" />
       <circle cx="56" cy="24" r="4" fill="rgba(184,149,106,0.1)" />
       <circle cx="52" cy="28" r="2" fill="rgba(184,149,106,0.08)" />
-      <text x="58" y="20" fontSize="10" fill="#c9a96e" fontFamily="monospace">...</text>
+      <text x="58" y="20" fontSize="10" fill="#c9a96e" fontFamily="monospace">…</text>
     </motion.g>
   );
 }
@@ -457,6 +457,8 @@ export default function Mascot() {
           viewBox="0 0 90 100"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          focusable="false"
           style={{ overflow: "visible", filter: "drop-shadow(0 4px 20px rgba(184,149,106,0.2))" }}
         >
           {/* Shadow */}
@@ -547,11 +549,11 @@ export default function Mascot() {
           }}
         >
           {pose === "wave" && "👋 Hello!"}
-          {pose === "think" && "🤔 Thinking..."}
-          {pose === "code" && "💻 Coding..."}
+          {pose === "think" && "🤔 Thinking…"}
+          {pose === "code" && "💻 Coding…"}
           {pose === "point" && "👉 Check this!"}
           {pose === "celebrate" && "🎉 Yay!"}
-          {pose === "sleep" && "😴 Zzz..."}
+          {pose === "sleep" && "😴 Zzz…"}
         </motion.div>
       </motion.div>
     </motion.div>

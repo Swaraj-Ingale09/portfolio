@@ -87,7 +87,7 @@ function StatCard({
           position: "relative",
         }}
       >
-        <stat.icon size={24} style={{ color: stat.color }} />
+        <stat.icon size={24} style={{ color: stat.color }} aria-hidden="true" />
         {/* Cinematic glow ring */}
         <motion.div
           animate={{
@@ -251,6 +251,7 @@ export default function About() {
 
         {/* Two-column layout */}
         <div
+          className="about-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
@@ -505,13 +506,13 @@ export default function About() {
                       flexShrink: 0,
                     }}
                   >
-                    <item.icon size={18} style={{ color: item.color }} />
+                    <item.icon size={18} style={{ color: item.color }} aria-hidden="true" />
                   </div>
                   <div style={{ flex: 1 }}>
                     <span style={{ fontSize: "13px", color: "#1a1816", fontWeight: 600 }}>{item.text}</span>
                     <div style={{ fontSize: "11px", color: "#8a8580", marginTop: "2px" }}>{item.detail}</div>
                   </div>
-                  <ArrowRight size={12} style={{ color: "#b5aea8", flexShrink: 0 }} />
+                  <ArrowRight size={12} style={{ color: "#b5aea8", flexShrink: 0 }} aria-hidden="true" />
                 </motion.div>
               ))}
             </div>
@@ -521,6 +522,7 @@ export default function About() {
         {/* Stats grid with cinematic stagger */}
         <StaggerReveal stagger={0.12} direction="up" distance={40} blur={6}>
           <div
+            className="about-stats"
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(4, 1fr)",

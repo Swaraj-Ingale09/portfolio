@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -50,6 +50,16 @@ export default function StandardsExplorer() {
   const [copied, setCopied] = useState(false);
   const [liveChecks, setLiveChecks] = useState<LiveCheck[]>([]);
   const [probing, setProbing] = useState(false);
+  const mountedRef = useRef(true);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const runLiveChecks = useCallback(async () => {
     setProbing(true);
@@ -150,6 +160,7 @@ export default function StandardsExplorer() {
       });
     }
 
+    if (!mountedRef.current) return;
     setLiveChecks(results);
     setProbing(false);
   }, []);
@@ -183,7 +194,7 @@ export default function StandardsExplorer() {
     try {
       await navigator.clipboard.writeText(standardsToMarkdown(filtered));
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2400);
     } catch {
       setCopied(false);
     }
@@ -240,7 +251,7 @@ export default function StandardsExplorer() {
             }}
           >
             {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-            <span>{copied ? "Copied checklist Markdown" : `Copy ${filtered.length} items as Markdown`}</span>
+            <span role="status">{copied ? "Copied checklist Markdown" : `Copy ${filtered.length} items as Markdown`}</span>
           </button>
         </div>
 
@@ -374,6 +385,14 @@ export default function StandardsExplorer() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search CSP, OWASP, LCP, ARIA, CI…"
                 aria-label="Search engineering checklist"
+                onFocus={(e) => {
+                  e.currentTarget.style.boxShadow = "0 0 0 2px rgba(184,149,106,0.35)";
+                  e.currentTarget.style.borderColor = "rgba(184,149,106,0.45)";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.boxShadow = "none";
+                  e.currentTarget.style.borderColor = "rgba(224,216,208,0.85)";
+                }}
                 style={{
                   width: "100%",
                   padding: "11px 14px 11px 40px",

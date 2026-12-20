@@ -2,8 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 
 function isLoopbackHost(hostHeader: string | null): boolean {
   if (!hostHeader) return false;
-  const host = hostHeader.split(":")[0]?.toLowerCase() ?? "";
-  return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1";
+  // Strip the port without breaking IPv6 literals: "[::1]:3210" → "[::1]" → "::1".
+  let host = hostHeader.trim().toLowerCase();
+  if (host.startsWith("[")) {
+    const end = host.indexOf("]");
+    host = end === -1 ? host.slice(1) : host.slice(1, end);
+  } else {
+    const colon = host.lastIndexOf(":");
+    // Only strip a port when there is exactly one colon (IPv4/hostname:port).
+    if (colon !== -1 && host.indexOf(":") === colon) host = host.slice(0, colon);
+  }
+  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "0.0.0.0";
 }
 
 function buildCsp(nonce: string, isDev: boolean, enforceHttps: boolean): string {

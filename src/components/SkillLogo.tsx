@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, useInView } from "framer-motion";
 import { useRef } from "react";
 
 interface SkillLogoProps {
@@ -119,6 +119,7 @@ const logoPaths: Record<string, { paths: string[]; viewBox: string }> = {
 export default function SkillLogo({ name, color, size = 40, enable3D = true }: SkillLogoProps) {
   const logo = logoPaths[name];
   const containerRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(containerRef, { once: true, margin: "-40px" });
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -172,7 +173,6 @@ export default function SkillLogo({ name, color, size = 40, enable3D = true }: S
         flexShrink: 0,
         perspective: "600px",
         transformStyle: "preserve-3d",
-        cursor: "pointer",
         ...(enable3D ? { rotateX, rotateY } : {}),
       }}
     >
@@ -197,6 +197,8 @@ export default function SkillLogo({ name, color, size = 40, enable3D = true }: S
         height={size}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        focusable="false"
         style={{
           position: "relative",
           zIndex: 1,
@@ -209,7 +211,7 @@ export default function SkillLogo({ name, color, size = 40, enable3D = true }: S
             d={d}
             fill={color}
             initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 1 }}
+            animate={inView ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
             transition={{
               pathLength: { duration: 1.5, delay: i * 0.2, ease: "easeInOut" },
               opacity: { duration: 0.3, delay: i * 0.2 },
