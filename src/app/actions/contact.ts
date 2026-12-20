@@ -198,7 +198,8 @@ export async function sendContactEmail(
 ): Promise<ContactFormState> {
   // Honeypot: real visitors never see this field. Bots that fill it get a
   // fake success so they learn nothing and waste no further requests.
-  const honeypot = String(formData.get("website") ?? "").trim();
+  // Support both names during rollout (old cached pages may still post "website").
+  const honeypot = String(formData.get("company_website") ?? formData.get("website") ?? "").trim();
   if (honeypot !== "") {
     return {
       status: "sent",

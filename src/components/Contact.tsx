@@ -680,9 +680,12 @@ export default function Contact() {
                   {/* Honeypot — invisible to humans, fills the form for bots */}
                   <input
                     type="text"
-                    name="website"
+                    name="company_website"
                     tabIndex={-1}
-                    autoComplete="off"
+                    autoComplete="new-password"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-form-type="other"
                     aria-hidden="true"
                     style={{
                       position: "absolute",
