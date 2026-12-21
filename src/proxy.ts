@@ -8,52 +8,40 @@ import {
   isValidEntryKey,
 } from "@/lib/insights/secrets";
 
-/* ───────────────────────── private dashboard gate ───────────────────────── */
+/* ───────────────────────── private dashboard entry ───────────────────────── */
 
-interface InsightsGate {
-  allow: boolean;
-  /** Entry-cookie value to mint when a valid `?k=` key was presented. */
-  unlock: string | null;
+/**
+ * Mints the 30-day `insights_entry` cookie value when the owner presents a
+ * valid `?k=` key and this browser doesn't already hold a valid cookie.
+ * Returns null for every other request (including valid-cookie ones, which
+ * need no re-mint). The page, the data API and the tracker each re-check
+ * independently — this is only the cookie minter, not the gate itself.
+ */
+function entryUnlock(request: NextRequest): string | null {
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname !== "/insights" && !pathname.startsWith("/insights/")) return null;
+  if (isValidEntryCookie(request.cookies.get(ENTRY_COOKIE_NAME)?.value)) return null;
+  if (!isValidEntryKey(searchParams.get("k"))) return null;
+  return getEntryCookieValue();
 }
 
 /**
- * `/insights` is invisible to everyone but the owner:
- *   • valid `insights_entry` cookie  → allowed
- *   • valid `?k=` entry key          → allowed + cookie minted (30 days)
- *   • development (localhost)        → allowed so setup/login stay reachable
- *   • anything else                  → hard 404 (route never renders)
- * The page and the data API re-check independently — this is the outer layer.
+ * True when the request targets the hidden dashboard without proving owner
+ * access (no valid `?k=` key, no valid `insights_entry` cookie).
+ *
+ * In production such requests are then rewritten to the app's built-in
+ * not-found page — **not** answered with a bespoke empty 404, which would
+ * fingerprint the path for anyone diffing responses. The rewrite yields the
+ * same status, body and headers as any typo'd URL, so `/insights` is
+ * indistinguishable from a route that never existed. Development always
+ * passes through so local setup and login stay reachable.
  */
-function insightsGate(request: NextRequest): InsightsGate {
-  const { pathname, searchParams } = request.nextUrl;
-  if (pathname !== "/insights" && !pathname.startsWith("/insights/")) {
-    return { allow: true, unlock: null };
-  }
-
-  if (isValidEntryCookie(request.cookies.get(ENTRY_COOKIE_NAME)?.value)) {
-    return { allow: true, unlock: null };
-  }
-
-  if (isValidEntryKey(searchParams.get("k"))) {
-    return { allow: true, unlock: getEntryCookieValue() };
-  }
-
-  if (process.env.NODE_ENV !== "production") {
-    return { allow: true, unlock: null };
-  }
-
-  return { allow: false, unlock: null };
-}
-
-/** Identical to the app's 404 — reveals nothing about the hidden route. */
-function hiddenNotFound(): NextResponse {
-  const response = new NextResponse(null, { status: 404 });
-  response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-  return response;
+function shouldHideInsights(request: NextRequest, unlock: string | null): boolean {
+  if (unlock !== null) return false; // valid ?k= key → owner, pass through
+  if (process.env.NODE_ENV !== "production") return false;
+  const { pathname } = request.nextUrl;
+  if (pathname !== "/insights" && !pathname.startsWith("/insights/")) return false;
+  return !isValidEntryCookie(request.cookies.get(ENTRY_COOKIE_NAME)?.value);
 }
 
 function isLoopbackHost(hostHeader: string | null): boolean {
@@ -93,8 +81,7 @@ function buildCsp(nonce: string, isDev: boolean, enforceHttps: boolean): string 
 }
 
 export function proxy(request: NextRequest) {
-  const gate = insightsGate(request);
-  if (!gate.allow) return hiddenNotFound();
+  const unlock = entryUnlock(request);
 
   const nonceBytes = new Uint8Array(16);
   crypto.getRandomValues(nonceBytes);
@@ -107,15 +94,23 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const response = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  // No proof of access → never render the dashboard. The request is rewritten
+  // to the built-in not-found page, so the response is byte-for-byte the
+  // same 404 (status, body, security headers) as any URL that doesn't exist.
+  // A valid `?k=` key never lands here — `entryUnlock` mints the cookie above.
+  const response = shouldHideInsights(request, unlock)
+    ? NextResponse.rewrite(new URL("/_not-found", request.url), {
+        request: { headers: requestHeaders },
+      })
+    : NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      });
 
   // A valid `?k=` entry key proves this browser may see the dashboard.
-  if (gate.unlock) {
-    response.cookies.set(ENTRY_COOKIE_NAME, gate.unlock, cookieAttributes(ENTRY_TTL_SECONDS));
+  if (unlock) {
+    response.cookies.set(ENTRY_COOKIE_NAME, unlock, cookieAttributes(ENTRY_TTL_SECONDS));
   }
 
   response.headers.set("Content-Security-Policy", csp);

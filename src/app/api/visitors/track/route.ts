@@ -53,15 +53,15 @@ export async function POST(request: NextRequest) {
 
   const ip = resolveClientIp(request.headers);
 
-  // Same-origin guard: rejects cross-site forged beacons.
+  // Same-origin guard: rejects cross-site forged beacons. Browsers always
+  // send `Origin` on POST, so a missing header means a non-browser client.
   const origin = request.headers.get("origin");
   const host = request.headers.get("host");
-  if (origin && host) {
-    try {
-      if (new URL(origin).host !== host) return noContent();
-    } catch {
-      return noContent();
-    }
+  if (!origin || !host) return noContent();
+  try {
+    if (new URL(origin).host !== host) return noContent();
+  } catch {
+    return noContent();
   }
 
   if (!rateLimit(`track:${ip}`, RATE)) return noContent();
