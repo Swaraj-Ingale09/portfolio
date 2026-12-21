@@ -29,12 +29,13 @@ function entryUnlock(request: NextRequest): string | null {
  * True when the request targets the hidden dashboard without proving owner
  * access (no valid `?k=` key, no valid `insights_entry` cookie).
  *
- * In production such requests are then rewritten to the app's built-in
- * not-found page — **not** answered with a bespoke empty 404, which would
- * fingerprint the path for anyone diffing responses. The rewrite yields the
- * same status, body and headers as any typo'd URL, so `/insights` is
- * indistinguishable from a route that never existed. Development always
- * passes through so local setup and login stay reachable.
+ * In production such requests are then rewritten to a nonexistent path, so
+ * they fall through to the app's not-found handler — **not** answered with a
+ * bespoke empty 404, which would fingerprint the path for anyone diffing
+ * responses. The rewrite yields the same status, body and headers as any
+ * typo'd URL, so `/insights` is indistinguishable from a route that never
+ * existed. Development always passes through so local setup and login stay
+ * reachable.
  */
 function shouldHideInsights(request: NextRequest, unlock: string | null): boolean {
   if (unlock !== null) return false; // valid ?k= key → owner, pass through
@@ -95,11 +96,15 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", csp);
 
   // No proof of access → never render the dashboard. The request is rewritten
-  // to the built-in not-found page, so the response is byte-for-byte the
-  // same 404 (status, body, security headers) as any URL that doesn't exist.
+  // to a path that matches no route, so it falls through to the app's
+  // not-found handler exactly like any typo'd URL: same 404 status, same
+  // body (which echoes the *original* path, not the rewrite target), same
+  // security headers. Note: rewriting to the built-in `/_not-found` route
+  // directly is NOT equivalent — when that route is matched explicitly the
+  // platform responds 200; only an unmatched path yields a genuine 404.
   // A valid `?k=` key never lands here — `entryUnlock` mints the cookie above.
   const response = shouldHideInsights(request, unlock)
-    ? NextResponse.rewrite(new URL("/_not-found", request.url), {
+    ? NextResponse.rewrite(new URL("/this-page-does-not-exist", request.url), {
         request: { headers: requestHeaders },
       })
     : NextResponse.next({
