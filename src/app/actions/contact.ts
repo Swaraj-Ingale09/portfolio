@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Resend } from "resend";
 import {
   sanitizeMultiLine,
@@ -9,6 +9,8 @@ import {
 } from "@/lib/sanitize";
 import { contactSchema } from "@/lib/contact-schema";
 import { SITE } from "@/lib/site";
+import { buildVisitContext } from "@/lib/insights/context";
+import { recordLead, VISITOR_COOKIE } from "@/lib/insights/record";
 
 /**
  * Contact form Server Action — delivers messages to the owner's inbox via Resend.
@@ -262,6 +264,28 @@ export async function sendContactEmail(
     parsed.data.message,
     MAX_FIELD_LENGTHS.message
   );
+
+  // Best-effort: remember this lead together with the visitor's IP, location
+  // and device so the private /insights dashboard can show who reached out.
+  // Storage must never block or fail the email itself.
+  try {
+    const cookieStore = await cookies();
+    const visitorId = cookieStore.get(VISITOR_COOKIE)?.value ?? null;
+    const referer = requestHeaders.get("referer");
+    let refererPath = "/";
+    try {
+      if (referer) refererPath = new URL(referer).pathname;
+    } catch {
+      refererPath = "/";
+    }
+    const visitContext = buildVisitContext(requestHeaders, {
+      path: refererPath,
+      referrer: referer ?? undefined,
+    });
+    await recordLead(visitContext, visitorId, { name, email, subject, message });
+  } catch (leadError) {
+    console.error("[contact] Lead not stored for insights (non-fatal):", leadError);
+  }
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {

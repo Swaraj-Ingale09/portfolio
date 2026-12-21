@@ -1,4 +1,60 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  cookieAttributes,
+  ENTRY_COOKIE_NAME,
+  ENTRY_TTL_SECONDS,
+  getEntryCookieValue,
+  isValidEntryCookie,
+  isValidEntryKey,
+} from "@/lib/insights/secrets";
+
+/* ───────────────────────── private dashboard gate ───────────────────────── */
+
+interface InsightsGate {
+  allow: boolean;
+  /** Entry-cookie value to mint when a valid `?k=` key was presented. */
+  unlock: string | null;
+}
+
+/**
+ * `/insights` is invisible to everyone but the owner:
+ *   • valid `insights_entry` cookie  → allowed
+ *   • valid `?k=` entry key          → allowed + cookie minted (30 days)
+ *   • development (localhost)        → allowed so setup/login stay reachable
+ *   • anything else                  → hard 404 (route never renders)
+ * The page and the data API re-check independently — this is the outer layer.
+ */
+function insightsGate(request: NextRequest): InsightsGate {
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname !== "/insights" && !pathname.startsWith("/insights/")) {
+    return { allow: true, unlock: null };
+  }
+
+  if (isValidEntryCookie(request.cookies.get(ENTRY_COOKIE_NAME)?.value)) {
+    return { allow: true, unlock: null };
+  }
+
+  if (isValidEntryKey(searchParams.get("k"))) {
+    return { allow: true, unlock: getEntryCookieValue() };
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    return { allow: true, unlock: null };
+  }
+
+  return { allow: false, unlock: null };
+}
+
+/** Identical to the app's 404 — reveals nothing about the hidden route. */
+function hiddenNotFound(): NextResponse {
+  const response = new NextResponse(null, { status: 404 });
+  response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  return response;
+}
 
 function isLoopbackHost(hostHeader: string | null): boolean {
   if (!hostHeader) return false;
@@ -37,6 +93,9 @@ function buildCsp(nonce: string, isDev: boolean, enforceHttps: boolean): string 
 }
 
 export function proxy(request: NextRequest) {
+  const gate = insightsGate(request);
+  if (!gate.allow) return hiddenNotFound();
+
   const nonceBytes = new Uint8Array(16);
   crypto.getRandomValues(nonceBytes);
   const nonce = Buffer.from(nonceBytes).toString("base64");
@@ -53,6 +112,11 @@ export function proxy(request: NextRequest) {
       headers: requestHeaders,
     },
   });
+
+  // A valid `?k=` entry key proves this browser may see the dashboard.
+  if (gate.unlock) {
+    response.cookies.set(ENTRY_COOKIE_NAME, gate.unlock, cookieAttributes(ENTRY_TTL_SECONDS));
+  }
 
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("X-Content-Type-Options", "nosniff");

@@ -5,6 +5,7 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import MotionProvider from "../components/MotionProvider";
+import VisitorTracker from "../components/VisitorTracker";
 import { safeJsonLd } from "@/lib/sanitize";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -270,6 +271,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}
         />
         <MotionProvider>{children}</MotionProvider>
+        {/* Private visitor insights: same-origin beacon, see /insights. */}
+        <VisitorTracker />
         <Analytics />
         <SpeedInsights />
       </body>
